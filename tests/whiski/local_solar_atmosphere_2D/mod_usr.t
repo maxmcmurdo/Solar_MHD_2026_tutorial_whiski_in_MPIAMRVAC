@@ -2,7 +2,7 @@
 ! 05/10/2022 - Setting the B field splitting with 'linedpowel'
 
 module mod_usr
-  use mod_uawsom
+  use mod_whiski
   implicit none
   double precision, allocatable :: pbc(:),rbc(:)
   double precision :: usr_grav, trelax
@@ -35,7 +35,7 @@ contains
     unit_numberdensity = 1.d9                                         ! cm^-3
 
     call set_coordinate_system("Cartesian_2.5D")
-    call uawsom_activate()
+    call whiski_activate()
 
     Temp_ = var_set_extravar("Te", "Te")
     b1t_ = var_set_extravar("b1t", "b1t")
@@ -183,7 +183,7 @@ contains
     w(ixO^S,wAminus_) = 0.0d0 !1.d-6 + 0.7d0*dexp(-(x(ixO^S,2)-(xprobmin2))/0.1d0)*merge(1.d0, 0.d0, MAX0wB02(ixO^S) > 0.d0)
     w(ixO^S,wAplus_) = 0.0d0  !1.d-6 + 0.7d0*dexp(-(x(ixO^S,2)-(xprobmin2))/0.1d0)*merge(1.d0, 0.d0, MIN0wB02(ixO^S) < 0.d0)
 
-    call uawsom_to_conserved(ixI^L,ixO^L,w,x)
+    call whiski_to_conserved(ixI^L,ixO^L,w,x)
 
   end subroutine initonegrid_usr
 
@@ -250,11 +250,11 @@ contains
         w(ixOmin1:ixOmax1,ix2,rho_)=rbc(ix2)
         w(ixOmin1:ixOmax1,ix2,p_)=pbc(ix2)
       enddo
-      call uawsom_to_conserved(ixI^L,ixO^L,w,x)
+      call whiski_to_conserved(ixI^L,ixO^L,w,x)
     case(4)
       ixOs^L=ixO^L;
       ixOsmin2=ixOmin2-1;ixOsmax2=ixOmin2-1;
-      call uawsom_get_pthermal(w,x,ixI^L,ixOs^L,pth)
+      call whiski_get_pthermal(w,x,ixI^L,ixOs^L,pth)
       ixOsmin2=ixOmin2-1;ixOsmax2=ixOmax2;
       call getggrav(ggrid,ixI^L,ixOs^L,x)
 
@@ -280,7 +280,7 @@ contains
                     (-w(ixOmin1:ixOmax1,ix2-2,mag(:))&
                +4.0d0*w(ixOmin1:ixOmax1,ix2-1,mag(:)))
       enddo
-      call uawsom_to_conserved(ixI^L,ixO^L,w,x)
+      call whiski_to_conserved(ixI^L,ixO^L,w,x)
 
     case default
        call mpistop("Special boundary is not defined for this region")
@@ -332,7 +332,7 @@ contains
   end subroutine special_source
 
   !> Do not change here only. If you wish to change zeta0, you must also change
-  !> it in mod_radiative_cooling.t and mod_uawsom_phys.t, as well as here.
+  !> it in mod_radiative_cooling.t and mod_whiski_phys.t, as well as here.
   subroutine get_zeta(w,x,ixI^L,ixO^L,zeta)
     use mod_global_parameters
     integer, intent(in)           :: ixI^L, ixO^L
@@ -434,7 +434,7 @@ contains
 
     wlocal(ixI^S,1:nw)=w(ixI^S,1:nw)
     !   output temperature
-    call uawsom_get_pthermal(wlocal,x,ixI^L,ixI^L,pth)
+    call whiski_get_pthermal(wlocal,x,ixI^L,ixI^L,pth)
     Te(ixO^S)=pth(ixO^S)/w(ixO^S,rho_)
     w(ixO^S,Temp_)=Te(ixO^S)
 
@@ -463,7 +463,7 @@ contains
     !w(ixO^S,Alfv_)=dsqrt(B2(ixO^S)/w(ixO^S,rho_))
 
     !    output the sound speed sqrt(gamm p/rho)
-    !w(ixO^S,vsound_)= sqrt(uawsom_gamma * w(ixO^S,p_)/w(ixO^S,rho_))
+    !w(ixO^S,vsound_)= sqrt(whiski_gamma * w(ixO^S,p_)/w(ixO^S,rho_))
 
     !   output divB1
     !call get_divb(wlocal,ixI^L,ixO^L,divb)
@@ -473,13 +473,13 @@ contains
     !w(ixO^S,beta_)=pth(ixO^S)*two/B2(ixO^S)
 
     !  store the cooling rate
-    if(uawsom_radiative_cooling) call getvar_cooling(ixI^L,ixO^L,wlocal,x,rc,rc_fl)
+    if(whiski_radiative_cooling) call getvar_cooling(ixI^L,ixO^L,wlocal,x,rc,rc_fl)
     w(ixO^S,rad_)=rc(ixO^S)
 
     ! output thermal conduction TC
-    !> Saving thermal conduction now currently working with uawsom module
+    !> Saving thermal conduction now currently working with whiski module
     !tc_fl%e_=1
-    !call uawsom_sts_set_source_tc_mhd(ixI^L,ixO^L,wlocal,x,tc,.false.,1.d0,1,1,tc_fl)
+    !call whiski_sts_set_source_tc_mhd(ixI^L,ixO^L,wlocal,x,tc,.false.,1.d0,1,1,tc_fl)
     !w(ixO^S,thcond_)=tc(ixO^S)
     !tc_fl%e_=e_
 

@@ -62,18 +62,18 @@
  /
 
 
-  &uawsom_list
-         uawsom_gravity   = .true.
-         uawsom_gamma     = 1.6667d0
+  &whiski_list
+         whiski_gravity   = .true.
+         whiski_gamma     = 1.6667d0
          typedivbfix   = 'lindepowel'
-         uawsom_thermal_conduction = .true.
-         uawsom_radiative_cooling = .true.
-         uawsom_trac = .true.
-         uawsom_trac_type = 2
-         uawsom_energy=.true.
-	     uawsom_solve_eaux=.false.
-	 	 uawsom_internal_e=.false.
-	     uawsom_hydrodynamic_e=.false.
+         whiski_thermal_conduction = .true.
+         whiski_radiative_cooling = .true.
+         whiski_trac = .true.
+         whiski_trac_type = 2
+         whiski_energy=.true.
+	     whiski_solve_eaux=.false.
+	 	 whiski_internal_e=.false.
+	     whiski_hydrodynamic_e=.false.
          Busr=10.d0    !in G
          B0field=.true.
   /

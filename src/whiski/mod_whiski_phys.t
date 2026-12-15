@@ -1,5 +1,5 @@
-!> Module UAWSOM, based on mhd
-module mod_uawsom_phys
+!> Module whiski, based on mhd
+module mod_whiski_phys
 
 #include "amrvac.h"
 
@@ -13,105 +13,105 @@ module mod_uawsom_phys
   private
 
   !> Whether an energy equation is used
-  logical, public, protected              :: uawsom_energy = .true.
+  logical, public, protected              :: whiski_energy = .true.
 
   !> Whether thermal conduction is used
-  logical, public, protected              :: uawsom_thermal_conduction = .false.
+  logical, public, protected              :: whiski_thermal_conduction = .false.
   !> type of fluid for thermal conduction
   type(tc_fluid), public, allocatable     :: tc_fl
-  type(te_fluid), public, allocatable     :: te_fl_uawsom
+  type(te_fluid), public, allocatable     :: te_fl_whiski
 
   !> Whether radiative cooling is added
-  logical, public, protected              :: uawsom_radiative_cooling = .false.
+  logical, public, protected              :: whiski_radiative_cooling = .false.
   !> type of fluid for radiative cooling
   type(rc_fluid), public, allocatable     :: rc_fl
 
   !> Whether viscosity is added
-  logical, public, protected              :: uawsom_viscosity = .false.
+  logical, public, protected              :: whiski_viscosity = .false.
 
   !> Whether gravity is added
-  logical, public, protected              :: uawsom_gravity = .false.
+  logical, public, protected              :: whiski_gravity = .false.
 
-  !> Whether Hall-uawsom is used
-  logical, public, protected              :: uawsom_Hall = .false.
+  !> Whether Hall-whiski is used
+  logical, public, protected              :: whiski_Hall = .false.
 
   !> Whether Ambipolar term is used
-  logical, public, protected              :: uawsom_ambipolar = .false.
+  logical, public, protected              :: whiski_ambipolar = .false.
 
   !> Whether Ambipolar term is implemented using supertimestepping
-  logical, public, protected              :: uawsom_ambipolar_sts = .false.
+  logical, public, protected              :: whiski_ambipolar_sts = .false.
 
   !> Whether Ambipolar term is implemented explicitly
-  logical, public, protected              :: uawsom_ambipolar_exp = .false.
+  logical, public, protected              :: whiski_ambipolar_exp = .false.
 
   !> Whether particles module is added
-  logical, public, protected              :: uawsom_particles = .false.
+  logical, public, protected              :: whiski_particles = .false.
 
   !> Whether magnetofriction is added
-  logical, public, protected              :: uawsom_magnetofriction = .false.
+  logical, public, protected              :: whiski_magnetofriction = .false.
 
-  !> Whether GLM-uawsom is used to control div B
-  logical, public, protected              :: uawsom_glm = .false.
+  !> Whether GLM-whiski is used to control div B
+  logical, public, protected              :: whiski_glm = .false.
 
-  !> Whether extended GLM-uawsom is used with additional sources
-  logical, public, protected              :: uawsom_glm_extended = .true.
+  !> Whether extended GLM-whiski is used with additional sources
+  logical, public, protected              :: whiski_glm_extended = .true.
 
   !> Whether TRAC method is used
-  logical, public, protected              :: uawsom_trac = .false.
+  logical, public, protected              :: whiski_trac = .false.
 
   !> Which TRAC method is used
-  integer, public, protected              :: uawsom_trac_type=1
+  integer, public, protected              :: whiski_trac_type=1
 
   !> Height of the mask used in the TRAC method
-  double precision, public, protected     :: uawsom_trac_mask = 0.d0
+  double precision, public, protected     :: whiski_trac_mask = 0.d0
 
   !> Distance between two adjacent traced magnetic field lines (in finest cell size)
-  integer, public, protected              :: uawsom_trac_finegrid=4
+  integer, public, protected              :: whiski_trac_finegrid=4
 
   !> Whether auxiliary internal energy is solved
-  logical, public, protected              :: uawsom_solve_eaux = .false.
+  logical, public, protected              :: whiski_solve_eaux = .false.
 
   !> Whether internal energy is solved instead of total energy
-  logical, public, protected              :: uawsom_internal_e = .false.
+  logical, public, protected              :: whiski_internal_e = .false.
 
-  !TODO this does not work with the splitting: check uawsom_check_w_hde and uawsom_handle_small_values_hde
+  !TODO this does not work with the splitting: check whiski_check_w_hde and whiski_handle_small_values_hde
   !> Whether hydrodynamic energy is solved instead of total energy
-  logical, public, protected              :: uawsom_hydrodynamic_e = .false.
+  logical, public, protected              :: whiski_hydrodynamic_e = .false.
 
   !> Whether divB cleaning sources are added splitting from fluid solver
   logical, public, protected              :: source_split_divb = .false.
 
-  !> GLM-uawsom parameter: ratio of the diffusive and advective time scales for div b
+  !> GLM-whiski parameter: ratio of the diffusive and advective time scales for div b
   !> taking values within [0, 1]
-  double precision, public                :: uawsom_glm_alpha = 0.5d0
+  double precision, public                :: whiski_glm_alpha = 0.5d0
 
-  !> Whether boris simplified semirelativistic uawsom equations (Gombosi 2002 JCP) are solved
-  logical, public, protected              :: uawsom_boris_simplification = .false.
+  !> Whether boris simplified semirelativistic whiski equations (Gombosi 2002 JCP) are solved
+  logical, public, protected              :: whiski_boris_simplification = .false.
 
-  !> Reduced speed of light for semirelativistic uawsom
-  double precision, public, protected     :: uawsom_reduced_c = const_c
+  !> Reduced speed of light for semirelativistic whiski
+  double precision, public, protected     :: whiski_reduced_c = const_c
 
   !> Whether CAK radiation line force is activated
-  logical, public, protected              :: uawsom_cak_force = .false.
+  logical, public, protected              :: whiski_cak_force = .false.
 
-  !> uawsom fourth order
-  logical, public, protected              :: uawsom_4th_order = .false.
+  !> whiski fourth order
+  logical, public, protected              :: whiski_4th_order = .false.
 
   !> whether split off equilibrium density
   logical, public :: has_equi_rho0 = .false.
   !> whether split off equilibrium thermal pressure
   logical, public :: has_equi_pe0 = .false.
-  logical, public :: uawsom_equi_thermal = .false.
+  logical, public :: whiski_equi_thermal = .false.
 
   !> equi vars indices in the state%equi_vars array
   integer, public :: equi_rho0_ = -1
   integer, public :: equi_pe0_ = -1
 
   !> whether dump full variables (when splitting is used) in a separate dat file
-  logical, public, protected              :: uawsom_dump_full_vars = .false.
+  logical, public, protected              :: whiski_dump_full_vars = .false.
 
   !> Number of tracer species
-  integer, public, protected              :: uawsom_n_tracer = 0
+  integer, public, protected              :: whiski_n_tracer = 0
 
   !> Index of the density (in the w array)
   integer, public, protected              :: rho_
@@ -128,7 +128,7 @@ module mod_uawsom_phys
   !> Indices of the magnetic field
   integer, allocatable, public, protected :: mag(:)
 
-  ! -------------------Adding AWs and kink waves to UAWSOM---------------------------
+  ! -------------------Adding AWs and kink waves to whiski---------------------------
   !> Index of wkminus
   integer, public, protected              :: wkminus_
 
@@ -156,22 +156,22 @@ module mod_uawsom_phys
   integer, allocatable, public, protected :: tracer(:)
 
   !> The adiabatic index
-  double precision, public                :: uawsom_gamma = 5.d0/3.0d0
+  double precision, public                :: whiski_gamma = 5.d0/3.0d0
 
   !> The adiabatic constant
-  double precision, public                :: uawsom_adiab = 1.0d0
+  double precision, public                :: whiski_adiab = 1.0d0
 
-  !> The uawsom resistivity
-  double precision, public                :: uawsom_eta = 0.0d0
+  !> The whiski resistivity
+  double precision, public                :: whiski_eta = 0.0d0
 
-  !> The uawsom hyper-resistivity
-  double precision, public                :: uawsom_eta_hyper = 0.0d0
+  !> The whiski hyper-resistivity
+  double precision, public                :: whiski_eta_hyper = 0.0d0
 
   !> TODO: what is this?
-  double precision, public                :: uawsom_etah = 0.0d0
+  double precision, public                :: whiski_etah = 0.0d0
 
-  !> The uawsom ambipolar coefficient
-  double precision, public                :: uawsom_eta_ambi = 0.0d0
+  !> The whiski ambipolar coefficient
+  double precision, public                :: whiski_eta_ambi = 0.0d0
 
   !> The small_est allowed energy
   double precision, protected             :: small_e
@@ -186,7 +186,7 @@ module mod_uawsom_phys
   character(len=std_len), public, protected :: type_ct  = 'uct_contact'
 
   !> Whether divB is computed with a fourth order approximation
-  logical, public, protected :: uawsom_divb_4thorder = .false.
+  logical, public, protected :: whiski_divb_4thorder = .false.
 
   !> Method type in a integer for good performance
   integer :: type_divb
@@ -288,69 +288,69 @@ module mod_uawsom_phys
 
   procedure(mask_subroutine), pointer  :: usr_mask_ambipolar => null()
   procedure(sub_get_pthermal), pointer  :: usr_Rfactor => null()
-  procedure(sub_convert), pointer      :: uawsom_to_primitive  => null()
-  procedure(sub_convert), pointer      :: uawsom_to_conserved  => null()
-  procedure(sub_small_values), pointer :: uawsom_handle_small_values => null()
-  procedure(sub_get_pthermal), pointer :: uawsom_get_pthermal  => null()
-  procedure(sub_get_v), pointer        :: uawsom_get_v         => null()
-  procedure(fun_kin_en), pointer       :: uawsom_kin_en        => null()
+  procedure(sub_convert), pointer      :: whiski_to_primitive  => null()
+  procedure(sub_convert), pointer      :: whiski_to_conserved  => null()
+  procedure(sub_small_values), pointer :: whiski_handle_small_values => null()
+  procedure(sub_get_pthermal), pointer :: whiski_get_pthermal  => null()
+  procedure(sub_get_v), pointer        :: whiski_get_v         => null()
+  procedure(fun_kin_en), pointer       :: whiski_kin_en        => null()
   ! Public methods
   public :: usr_mask_ambipolar
   public :: usr_Rfactor
-  public :: uawsom_phys_init
-  public :: uawsom_kin_en
-  public :: uawsom_get_pthermal
-  public :: uawsom_get_v
-  public :: uawsom_get_rho
-  public :: uawsom_get_v_idim
-  public :: uawsom_to_conserved
-  public :: uawsom_to_primitive
-  public :: uawsom_get_csound2
-  public :: uawsom_e_to_ei
-  public :: uawsom_ei_to_e
-  public :: uawsom_face_to_center
+  public :: whiski_phys_init
+  public :: whiski_kin_en
+  public :: whiski_get_pthermal
+  public :: whiski_get_v
+  public :: whiski_get_rho
+  public :: whiski_get_v_idim
+  public :: whiski_to_conserved
+  public :: whiski_to_primitive
+  public :: whiski_get_csound2
+  public :: whiski_e_to_ei
+  public :: whiski_ei_to_e
+  public :: whiski_face_to_center
   public :: get_divb
   public :: get_current
   !> needed  public if we want to use the ambipolar coefficient in the user file
   public :: multiplyAmbiCoef
   public :: get_normalized_divb
   public :: b_from_vector_potential
-  public :: uawsom_mag_en_all
+  public :: whiski_mag_en_all
   {^NOONED
-  public :: uawsom_clean_divb_multigrid
+  public :: whiski_clean_divb_multigrid
   }
 
 contains
 
   !> Read this modules parameters from a file
-  subroutine uawsom_read_params(files)
+  subroutine whiski_read_params(files)
     use mod_global_parameters
     use mod_particles, only: particles_eta, particles_etah
     character(len=*), intent(in) :: files(:)
     integer                      :: n
 
-    namelist /uawsom_list/ uawsom_energy, uawsom_n_tracer, uawsom_gamma, uawsom_adiab,&
-      uawsom_eta, uawsom_eta_hyper, uawsom_etah, uawsom_eta_ambi, uawsom_glm_alpha, uawsom_glm_extended, uawsom_magnetofriction,&
-      uawsom_thermal_conduction, uawsom_radiative_cooling, uawsom_Hall, uawsom_ambipolar, uawsom_ambipolar_sts, uawsom_gravity,&
-      uawsom_viscosity, uawsom_4th_order, typedivbfix, source_split_divb, divbdiff,&
+    namelist /whiski_list/ whiski_energy, whiski_n_tracer, whiski_gamma, whiski_adiab,&
+      whiski_eta, whiski_eta_hyper, whiski_etah, whiski_eta_ambi, whiski_glm_alpha, whiski_glm_extended, whiski_magnetofriction,&
+      whiski_thermal_conduction, whiski_radiative_cooling, whiski_Hall, whiski_ambipolar, whiski_ambipolar_sts, whiski_gravity,&
+      whiski_viscosity, whiski_4th_order, typedivbfix, source_split_divb, divbdiff,&
       typedivbdiff, type_ct, compactres, divbwave, He_abundance, &
-      H_ion_fr, He_ion_fr, He_ion_fr2, eq_state_units, SI_unit, B0field ,uawsom_dump_full_vars,&
-      B0field_forcefree, Bdip, Bquad, Boct, Busr, uawsom_particles,&
-      particles_eta, particles_etah,has_equi_rho0, has_equi_pe0,uawsom_equi_thermal,&
-      boundary_divbfix, boundary_divbfix_skip, uawsom_divb_4thorder,&
-      uawsom_boris_simplification, uawsom_reduced_c, clean_initial_divb, uawsom_solve_eaux, uawsom_internal_e, &
-      uawsom_hydrodynamic_e, uawsom_trac, uawsom_trac_type, uawsom_trac_mask, uawsom_trac_finegrid, uawsom_cak_force
+      H_ion_fr, He_ion_fr, He_ion_fr2, eq_state_units, SI_unit, B0field ,whiski_dump_full_vars,&
+      B0field_forcefree, Bdip, Bquad, Boct, Busr, whiski_particles,&
+      particles_eta, particles_etah,has_equi_rho0, has_equi_pe0,whiski_equi_thermal,&
+      boundary_divbfix, boundary_divbfix_skip, whiski_divb_4thorder,&
+      whiski_boris_simplification, whiski_reduced_c, clean_initial_divb, whiski_solve_eaux, whiski_internal_e, &
+      whiski_hydrodynamic_e, whiski_trac, whiski_trac_type, whiski_trac_mask, whiski_trac_finegrid, whiski_cak_force
 
     do n = 1, size(files)
        open(unitpar, file=trim(files(n)), status="old")
-       read(unitpar, uawsom_list, end=111)
+       read(unitpar, whiski_list, end=111)
 111    close(unitpar)
     end do
  
-  end subroutine uawsom_read_params
+  end subroutine whiski_read_params
 
   !> Write this modules parameters to a snapsoht
-  subroutine uawsom_write_info(fh)
+  subroutine whiski_write_info(fh)
     use mod_global_parameters
     integer, intent(in)                 :: fh
     integer, parameter                  :: n_par = 1
@@ -362,12 +362,12 @@ contains
     call MPI_FILE_WRITE(fh, n_par, 1, MPI_INTEGER, st, er)
 
     names(1) = "gamma"
-    values(1) = uawsom_gamma
+    values(1) = whiski_gamma
     call MPI_FILE_WRITE(fh, values, n_par, MPI_DOUBLE_PRECISION, st, er)
     call MPI_FILE_WRITE(fh, names, n_par * name_len, MPI_CHARACTER, st, er)
-  end subroutine uawsom_write_info
+  end subroutine whiski_write_info
 
-  subroutine uawsom_angmomfix(fC,x,wnew,ixI^L,ixO^L,idim)
+  subroutine whiski_angmomfix(fC,x,wnew,ixI^L,ixO^L,idim)
     use mod_global_parameters
     double precision, intent(in)       :: x(ixI^S,1:ndim)
     double precision, intent(inout)    :: fC(ixI^S,1:nwflux,1:ndim),  wnew(ixI^S,1:nw)
@@ -378,9 +378,9 @@ contains
 
     call mpistop("to do")
 
-  end subroutine uawsom_angmomfix
+  end subroutine whiski_angmomfix
 
-  subroutine uawsom_phys_init()
+  subroutine whiski_phys_init()
     use mod_global_parameters
     use mod_thermal_conduction
     use mod_radiative_cooling
@@ -397,64 +397,64 @@ contains
 
     integer :: itr, idir
 
-    call uawsom_read_params(par_files)
+    call whiski_read_params(par_files)
 
-    if(uawsom_internal_e) then
-      if(uawsom_solve_eaux) then
-        uawsom_solve_eaux=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_solve_eaux=F when uawsom_internal_e=T'
+    if(whiski_internal_e) then
+      if(whiski_solve_eaux) then
+        whiski_solve_eaux=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_solve_eaux=F when whiski_internal_e=T'
       end if
-      if(uawsom_hydrodynamic_e) then
-        uawsom_hydrodynamic_e=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_hydrodynamic_e=F when uawsom_internal_e=T'
+      if(whiski_hydrodynamic_e) then
+        whiski_hydrodynamic_e=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_hydrodynamic_e=F when whiski_internal_e=T'
       end if
     end if
 
 
-    if(.not. uawsom_energy) then
-      if(uawsom_internal_e) then
-        uawsom_internal_e=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_internal_e=F when uawsom_energy=F'
+    if(.not. whiski_energy) then
+      if(whiski_internal_e) then
+        whiski_internal_e=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_internal_e=F when whiski_energy=F'
       end if
-      if(uawsom_solve_eaux) then
-        uawsom_solve_eaux=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_solve_eaux=F when uawsom_energy=F'
+      if(whiski_solve_eaux) then
+        whiski_solve_eaux=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_solve_eaux=F when whiski_energy=F'
       end if
-      if(uawsom_hydrodynamic_e) then
-        uawsom_hydrodynamic_e=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_hydrodynamic_e=F when uawsom_energy=F'
+      if(whiski_hydrodynamic_e) then
+        whiski_hydrodynamic_e=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_hydrodynamic_e=F when whiski_energy=F'
       end if
-      if(uawsom_thermal_conduction) then
-        uawsom_thermal_conduction=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_thermal_conduction=F when uawsom_energy=F'
+      if(whiski_thermal_conduction) then
+        whiski_thermal_conduction=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_thermal_conduction=F when whiski_energy=F'
       end if
-      if(uawsom_radiative_cooling) then
-        uawsom_radiative_cooling=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_radiative_cooling=F when uawsom_energy=F'
+      if(whiski_radiative_cooling) then
+        whiski_radiative_cooling=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_radiative_cooling=F when whiski_energy=F'
       end if
-      if(uawsom_trac) then
-        uawsom_trac=.false.
-        if(mype==0) write(*,*) 'WARNING: set uawsom_trac=F when uawsom_energy=F'
+      if(whiski_trac) then
+        whiski_trac=.false.
+        if(mype==0) write(*,*) 'WARNING: set whiski_trac=F when whiski_energy=F'
       end if
     end if
 
-    physics_type = "uawsom"
-    phys_energy=uawsom_energy
-    phys_internal_e=uawsom_internal_e
-    phys_solve_eaux=uawsom_solve_eaux
-    phys_trac=uawsom_trac
-    phys_trac_type=uawsom_trac_type
+    physics_type = "whiski"
+    phys_energy=whiski_energy
+    phys_internal_e=whiski_internal_e
+    phys_solve_eaux=whiski_solve_eaux
+    phys_trac=whiski_trac
+    phys_trac_type=whiski_trac_type
 
-    phys_gamma = uawsom_gamma
+    phys_gamma = whiski_gamma
 
-    if(uawsom_energy.and..not.uawsom_internal_e.and..not.uawsom_hydrodynamic_e) then
+    if(whiski_energy.and..not.whiski_internal_e.and..not.whiski_hydrodynamic_e) then
       total_energy=.true.
     else
       total_energy=.false.
     end if
     phys_total_energy=total_energy
-    if(uawsom_energy) then
-      if(uawsom_internal_e) then
+    if(whiski_energy) then
+      if(whiski_internal_e) then
         gravity_energy=.false.
       else
         gravity_energy=.true.
@@ -464,21 +464,21 @@ contains
     end if
 
     {^IFONED
-    if(uawsom_trac .and. uawsom_trac_type .gt. 2) then
-      uawsom_trac_type=1
-      if(mype==0) write(*,*) 'WARNING: reset uawsom_trac_type=1 for 1D simulation'
+    if(whiski_trac .and. whiski_trac_type .gt. 2) then
+      whiski_trac_type=1
+      if(mype==0) write(*,*) 'WARNING: reset whiski_trac_type=1 for 1D simulation'
     end if
     }
-    if(uawsom_trac .and. uawsom_trac_type .le. 4) then
-      uawsom_trac_mask=bigdouble
-      if(mype==0) write(*,*) 'WARNING: set uawsom_trac_mask==bigdouble for global TRAC method'
+    if(whiski_trac .and. whiski_trac_type .le. 4) then
+      whiski_trac_mask=bigdouble
+      if(mype==0) write(*,*) 'WARNING: set whiski_trac_mask==bigdouble for global TRAC method'
     end if
-    phys_trac_mask=uawsom_trac_mask
+    phys_trac_mask=whiski_trac_mask
 
-    if(uawsom_solve_eaux) prolongprimitive=.true.
+    if(whiski_solve_eaux) prolongprimitive=.true.
 
     ! set default gamma for polytropic/isothermal process
-    use_particles=uawsom_particles
+    use_particles=whiski_particles
     if(ndim==1) typedivbfix='none'
     select case (typedivbfix)
     case ('none')
@@ -488,10 +488,10 @@ contains
        type_divb = divb_multigrid
        use_multigrid = .true.
        mg%operator_type = mg_laplacian
-       phys_global_source_after => uawsom_clean_divb_multigrid
+       phys_global_source_after => whiski_clean_divb_multigrid
     }
     case ('glm')
-      uawsom_glm          = .true.
+      whiski_glm          = .true.
       need_global_cmax = .true.
       type_divb        = divb_glm
     case ('powel', 'powell')
@@ -505,7 +505,7 @@ contains
     case ('lindepowel')
       type_divb = divb_lindepowel
     case ('lindeglm')
-      uawsom_glm          = .true.
+      whiski_glm          = .true.
       need_global_cmax = .true.
       type_divb        = divb_lindeglm
     case ('ct')
@@ -526,7 +526,7 @@ contains
     mom(:) = var_set_momentum(ndir)
 
     ! Set index of energy variable
-    if (uawsom_energy) then
+    if (whiski_energy) then
       nwwave = 8
       e_     = var_set_energy() ! energy density
       p_     = e_               ! gas pressure
@@ -552,7 +552,7 @@ contains
     wAminus_ = var_set_wAminus()
 
     !  set auxiliary internal energy variable
-    if(uawsom_energy .and. uawsom_solve_eaux) then
+    if(whiski_energy .and. whiski_solve_eaux) then
       eaux_ = var_set_internal_energy()
       paux_ = eaux_
     else
@@ -560,16 +560,16 @@ contains
       paux_ = -1
     end if
 
-    if (uawsom_glm) then
+    if (whiski_glm) then
       psi_ = var_set_fluxvar('psi', 'psi', need_bc=.false.)
     else
       psi_ = -1
     end if
 
-    allocate(tracer(uawsom_n_tracer))
+    allocate(tracer(whiski_n_tracer))
 
     ! Set starting index of tracers
-    do itr = 1, uawsom_n_tracer
+    do itr = 1, whiski_n_tracer
       tracer(itr) = var_set_fluxvar("trc", "trp", itr, need_bc=.false.)
     end do
 
@@ -581,10 +581,10 @@ contains
 
     ! set cutoff temperature when using the TRAC method, as well as an auxiliary weight
     Tweight_ = -1
-    if(uawsom_trac) then
+    if(whiski_trac) then
       Tcoff_ = var_set_wextra()
       iw_Tcoff=Tcoff_
-      if(uawsom_trac_type .ge. 3) then
+      if(whiski_trac_type .ge. 3) then
         Tweight_ = var_set_wextra()
       endif
     else
@@ -625,7 +625,7 @@ contains
     end if
 
     if(ndim>1) then
-      if(uawsom_glm) then
+      if(whiski_glm) then
         flux_type(:,psi_)=flux_special
         do idir=1,ndir
           flux_type(idir,mag(idir))=flux_special
@@ -637,230 +637,230 @@ contains
       end if
     end if
 
-    phys_get_dt                     => uawsom_get_dt
-    phys_get_cmax                   => uawsom_get_cmax_origin
-    phys_get_a2max                  => uawsom_get_a2max
-    phys_get_tcutoff                => uawsom_get_tcutoff
-    phys_get_H_speed                => uawsom_get_H_speed
+    phys_get_dt                     => whiski_get_dt
+    phys_get_cmax                   => whiski_get_cmax_origin
+    phys_get_a2max                  => whiski_get_a2max
+    phys_get_tcutoff                => whiski_get_tcutoff
+    phys_get_H_speed                => whiski_get_H_speed
     if(has_equi_rho0) then
-      phys_get_cbounds              => uawsom_get_cbounds_split_rho
+      phys_get_cbounds              => whiski_get_cbounds_split_rho
     else
-      phys_get_cbounds              => uawsom_get_cbounds
+      phys_get_cbounds              => whiski_get_cbounds
     end if
     if(has_equi_rho0) then
-      phys_to_primitive             => uawsom_to_primitive_split_rho
-      uawsom_to_primitive           => uawsom_to_primitive_split_rho
-      phys_to_conserved             => uawsom_to_conserved_split_rho
-      uawsom_to_conserved           => uawsom_to_conserved_split_rho
-    else if(uawsom_internal_e) then
-      phys_to_primitive             => uawsom_to_primitive_inte
-      uawsom_to_primitive           => uawsom_to_primitive_inte
-      phys_to_conserved             => uawsom_to_conserved_inte
-      uawsom_to_conserved           => uawsom_to_conserved_inte
-    else if(uawsom_hydrodynamic_e) then
-      phys_to_primitive             => uawsom_to_primitive_hde
-      uawsom_to_primitive           => uawsom_to_primitive_hde
-      phys_to_conserved             => uawsom_to_conserved_hde
-      uawsom_to_conserved           => uawsom_to_conserved_hde
+      phys_to_primitive             => whiski_to_primitive_split_rho
+      whiski_to_primitive           => whiski_to_primitive_split_rho
+      phys_to_conserved             => whiski_to_conserved_split_rho
+      whiski_to_conserved           => whiski_to_conserved_split_rho
+    else if(whiski_internal_e) then
+      phys_to_primitive             => whiski_to_primitive_inte
+      whiski_to_primitive           => whiski_to_primitive_inte
+      phys_to_conserved             => whiski_to_conserved_inte
+      whiski_to_conserved           => whiski_to_conserved_inte
+    else if(whiski_hydrodynamic_e) then
+      phys_to_primitive             => whiski_to_primitive_hde
+      whiski_to_primitive           => whiski_to_primitive_hde
+      phys_to_conserved             => whiski_to_conserved_hde
+      whiski_to_conserved           => whiski_to_conserved_hde
     else
-      phys_to_primitive             => uawsom_to_primitive_origin
-      uawsom_to_primitive           => uawsom_to_primitive_origin
-      phys_to_conserved             => uawsom_to_conserved_origin
-      uawsom_to_conserved           => uawsom_to_conserved_origin
+      phys_to_primitive             => whiski_to_primitive_origin
+      whiski_to_primitive           => whiski_to_primitive_origin
+      phys_to_conserved             => whiski_to_conserved_origin
+      whiski_to_conserved           => whiski_to_conserved_origin
     end if
       if(B0field.or.has_equi_rho0.or.has_equi_pe0) then
-        phys_get_flux               => uawsom_get_flux_split
-      else if(uawsom_hydrodynamic_e) then
-        phys_get_flux               => uawsom_get_flux_split
+        phys_get_flux               => whiski_get_flux_split
+      else if(whiski_hydrodynamic_e) then
+        phys_get_flux               => whiski_get_flux_split
       else
-        phys_get_flux               => uawsom_get_flux
+        phys_get_flux               => whiski_get_flux
       end if
-    if(uawsom_boris_simplification) then
-      phys_get_v                    => uawsom_get_v_boris
-      uawsom_get_v                  => uawsom_get_v_boris
-      uawsom_kin_en                 => uawsom_kin_en_boris
+    if(whiski_boris_simplification) then
+      phys_get_v                    => whiski_get_v_boris
+      whiski_get_v                  => whiski_get_v_boris
+      whiski_kin_en                 => whiski_kin_en_boris
     else
-      phys_get_v                    => uawsom_get_v_origin
-      uawsom_get_v                  => uawsom_get_v_origin
-      uawsom_kin_en                 => uawsom_kin_en_origin
+      phys_get_v                    => whiski_get_v_origin
+      whiski_get_v                  => whiski_get_v_origin
+      whiski_kin_en                 => whiski_kin_en_origin
     end if
     if(B0field.or.has_equi_rho0) then
-      phys_add_source_geom          => uawsom_add_source_geom_split
+      phys_add_source_geom          => whiski_add_source_geom_split
     else
-      phys_add_source_geom          => uawsom_add_source_geom
+      phys_add_source_geom          => whiski_add_source_geom
     end if
-    phys_add_source                 => uawsom_add_source
-    phys_check_params               => uawsom_check_params
-    phys_write_info                 => uawsom_write_info
-    phys_angmomfix                  => uawsom_angmomfix
-    phys_handle_small_values        => uawsom_handle_small_values_origin
-    uawsom_handle_small_values      => uawsom_handle_small_values_origin
-    phys_check_w                    => uawsom_check_w_origin
-    phys_get_pthermal               => uawsom_get_pthermal_origin
-    uawsom_get_pthermal             => uawsom_get_pthermal_origin
+    phys_add_source                 => whiski_add_source
+    phys_check_params               => whiski_check_params
+    phys_write_info                 => whiski_write_info
+    phys_angmomfix                  => whiski_angmomfix
+    phys_handle_small_values        => whiski_handle_small_values_origin
+    whiski_handle_small_values      => whiski_handle_small_values_origin
+    phys_check_w                    => whiski_check_w_origin
+    phys_get_pthermal               => whiski_get_pthermal_origin
+    whiski_get_pthermal             => whiski_get_pthermal_origin
     if(number_equi_vars>0) then
       phys_set_equi_vars => set_equi_vars_grid
     endif
 
     if(type_divb==divb_glm) then
-      phys_modify_wLR => uawsom_modify_wLR
+      phys_modify_wLR => whiski_modify_wLR
     end if
 
     ! if using ct stagger grid, boundary divb=0 is not done here
     if(stagger_grid) then
-      phys_get_ct_velocity => uawsom_get_ct_velocity
-      phys_update_faces => uawsom_update_faces
-      phys_face_to_center => uawsom_face_to_center
-      phys_modify_wLR => uawsom_modify_wLR
+      phys_get_ct_velocity => whiski_get_ct_velocity
+      phys_update_faces => whiski_update_faces
+      phys_face_to_center => whiski_face_to_center
+      phys_modify_wLR => whiski_modify_wLR
     else if(ndim>1) then
-      phys_boundary_adjust => uawsom_boundary_adjust
+      phys_boundary_adjust => whiski_boundary_adjust
     end if
 
     {^NOONED
     ! clean initial divb
-    if(clean_initial_divb) phys_clean_divb => uawsom_clean_divb_multigrid
+    if(clean_initial_divb) phys_clean_divb => whiski_clean_divb_multigrid
     }
 
     ! Whether diagonal ghost cells are required for the physics
     if(type_divb < divb_linde) phys_req_diagonal = .false.
 
     ! derive units from basic units
-    call uawsom_physical_units()
+    call whiski_physical_units()
 
-    if(.not. uawsom_energy .and. uawsom_thermal_conduction) then
-      call mpistop("thermal conduction needs uawsom_energy=T")
+    if(.not. whiski_energy .and. whiski_thermal_conduction) then
+      call mpistop("thermal conduction needs whiski_energy=T")
     end if
-    if(.not. uawsom_energy .and. uawsom_radiative_cooling) then
-      call mpistop("radiative cooling needs uawsom_energy=T")
+    if(.not. whiski_energy .and. whiski_radiative_cooling) then
+      call mpistop("radiative cooling needs whiski_energy=T")
     end if
 
-    ! resistive uawsom needs diagonal ghost cells
-    if(uawsom_eta/=0.d0) phys_req_diagonal = .true.
+    ! resistive whiski needs diagonal ghost cells
+    if(whiski_eta/=0.d0) phys_req_diagonal = .true.
 
     ! initialize thermal conduction module
-    if (uawsom_thermal_conduction) then
+    if (whiski_thermal_conduction) then
       phys_req_diagonal = .true.
 
       call sts_init()
-      call tc_init_params(uawsom_gamma)
+      call tc_init_params(whiski_gamma)
 
       allocate(tc_fl)
-      call tc_get_mhd_params(tc_fl,tc_params_read_uawsom)
-      call add_sts_method(uawsom_get_tc_dt_mhd,uawsom_sts_set_source_tc_mhd,e_,1,e_,1,.false.)
+      call tc_get_mhd_params(tc_fl,tc_params_read_whiski)
+      call add_sts_method(whiski_get_tc_dt_mhd,whiski_sts_set_source_tc_mhd,e_,1,e_,1,.false.)
       if(phys_internal_e) then
         if(has_equi_pe0 .and. has_equi_rho0) then
-          tc_fl%get_temperature_from_conserved => uawsom_get_temperature_from_eint_with_equi
+          tc_fl%get_temperature_from_conserved => whiski_get_temperature_from_eint_with_equi
         else
-          tc_fl%get_temperature_from_conserved => uawsom_get_temperature_from_eint
+          tc_fl%get_temperature_from_conserved => whiski_get_temperature_from_eint
         end if
-      else if(uawsom_hydrodynamic_e) then
-        tc_fl%get_temperature_from_conserved => uawsom_get_temperature_from_hde
+      else if(whiski_hydrodynamic_e) then
+        tc_fl%get_temperature_from_conserved => whiski_get_temperature_from_hde
       else
         if(has_equi_pe0 .and. has_equi_rho0) then
-          tc_fl%get_temperature_from_conserved => uawsom_get_temperature_from_etot_with_equi
+          tc_fl%get_temperature_from_conserved => whiski_get_temperature_from_etot_with_equi
         else
-          tc_fl%get_temperature_from_conserved => uawsom_get_temperature_from_etot
+          tc_fl%get_temperature_from_conserved => whiski_get_temperature_from_etot
         end if
       end if
-      if(uawsom_solve_eaux) then
-        call set_conversion_methods_to_head(uawsom_e_to_ei_aux, uawsom_ei_to_e_aux)
-      !else if(uawsom_hydrodynamic_e) then                                           !> Missed from carry over from mhd_phys
-      !  call set_conversion_methods_to_head(uawsom_e_to_ei_hde, uawsom_ei_to_e_hde) !> these two lines
-      else if(.not. uawsom_internal_e) then
-        call set_conversion_methods_to_head(uawsom_e_to_ei, uawsom_ei_to_e)
+      if(whiski_solve_eaux) then
+        call set_conversion_methods_to_head(whiski_e_to_ei_aux, whiski_ei_to_e_aux)
+      !else if(whiski_hydrodynamic_e) then                                           !> Missed from carry over from mhd_phys
+      !  call set_conversion_methods_to_head(whiski_e_to_ei_hde, whiski_ei_to_e_hde) !> these two lines
+      else if(.not. whiski_internal_e) then
+        call set_conversion_methods_to_head(whiski_e_to_ei, whiski_ei_to_e)
       end if
       if(has_equi_pe0 .and. has_equi_rho0) then
-        tc_fl%get_temperature_from_eint => uawsom_get_temperature_from_eint_with_equi
-        if(uawsom_equi_thermal) then
+        tc_fl%get_temperature_from_eint => whiski_get_temperature_from_eint_with_equi
+        if(whiski_equi_thermal) then
           tc_fl%has_equi = .true.
-          tc_fl%get_temperature_equi => uawsom_get_temperature_equi
-          tc_fl%get_rho_equi => uawsom_get_rho_equi
+          tc_fl%get_temperature_equi => whiski_get_temperature_equi
+          tc_fl%get_rho_equi => whiski_get_rho_equi
         else
           tc_fl%has_equi = .false.
         endif
       else
-        tc_fl%get_temperature_from_eint => uawsom_get_temperature_from_eint
+        tc_fl%get_temperature_from_eint => whiski_get_temperature_from_eint
       endif
-      call set_error_handling_to_head(uawsom_tc_handle_small_e)
-      tc_fl%get_rho => uawsom_get_rho
+      call set_error_handling_to_head(whiski_tc_handle_small_e)
+      tc_fl%get_rho => whiski_get_rho
       tc_fl%e_ = e_
       tc_fl%Tcoff_ = Tcoff_
     end if
 
     ! Initialize radiative cooling module
-    if (uawsom_radiative_cooling) then
-      call radiative_cooling_init_params(uawsom_gamma,He_abundance)
+    if (whiski_radiative_cooling) then
+      call radiative_cooling_init_params(whiski_gamma,He_abundance)
       allocate(rc_fl)
       call radiative_cooling_init(rc_fl,rc_params_read)
-      rc_fl%get_rho => uawsom_get_rho
-      rc_fl%get_pthermal => uawsom_get_pthermal
+      rc_fl%get_rho => whiski_get_rho
+      rc_fl%get_pthermal => whiski_get_pthermal
       rc_fl%e_ = e_
       rc_fl%eaux_ = eaux_
       rc_fl%Tcoff_ = Tcoff_
       if(associated(usr_Rfactor)) then
         rc_fl%get_var_Rfactor => usr_Rfactor
       endif
-      if(has_equi_pe0 .and. has_equi_rho0 .and. uawsom_equi_thermal) then
+      if(has_equi_pe0 .and. has_equi_rho0 .and. whiski_equi_thermal) then
         rc_fl%has_equi = .true.
-        rc_fl%get_rho_equi => uawsom_get_rho_equi
-        rc_fl%get_pthermal_equi => uawsom_get_pe_equi
+        rc_fl%get_rho_equi => whiski_get_rho_equi
+        rc_fl%get_pthermal_equi => whiski_get_pe_equi
       else
         rc_fl%has_equi = .false.
       end if
     end if
-    allocate(te_fl_uawsom)
-    te_fl_uawsom%get_rho=> uawsom_get_rho
-    te_fl_uawsom%get_pthermal=> uawsom_get_pthermal
-    te_fl_uawsom%Rfactor = RR
+    allocate(te_fl_whiski)
+    te_fl_whiski%get_rho=> whiski_get_rho
+    te_fl_whiski%get_pthermal=> whiski_get_pthermal
+    te_fl_whiski%Rfactor = RR
     if(associated(usr_Rfactor)) then
-      te_fl_uawsom%get_var_Rfactor => usr_Rfactor
+      te_fl_whiski%get_var_Rfactor => usr_Rfactor
     endif
 {^IFTHREED
-    phys_te_images => uawsom_te_images
+    phys_te_images => whiski_te_images
 }
     ! Initialize viscosity module
-    if (uawsom_viscosity) call viscosity_init(phys_wider_stencil,phys_req_diagonal)
+    if (whiski_viscosity) call viscosity_init(phys_wider_stencil,phys_req_diagonal)
 
     ! Initialize gravity module
-    if(uawsom_gravity) then
+    if(whiski_gravity) then
       call gravity_init()
     end if
 
     ! Initialize particles module
-    if(uawsom_particles) then
+    if(whiski_particles) then
       call particles_init()
-      if (particles_eta  < zero) particles_eta = uawsom_eta
-      if (particles_etah < zero) particles_eta = uawsom_etah
+      if (particles_eta  < zero) particles_eta = whiski_eta
+      if (particles_etah < zero) particles_eta = whiski_etah
       phys_req_diagonal = .true.
       if(mype==0) then
-         write(*,*) '*****Using particles:        with uawsom_eta, uawsom_etah :', uawsom_eta, uawsom_etah
+         write(*,*) '*****Using particles:        with whiski_eta, whiski_etah :', whiski_eta, whiski_etah
          write(*,*) '*****Using particles: particles_eta, particles_etah :', particles_eta, particles_etah
       end if
     end if
 
     ! initialize magnetofriction module
-    if(uawsom_magnetofriction) then
+    if(whiski_magnetofriction) then
       phys_req_diagonal = .true.
       call magnetofriction_init()
     end if
 
     ! For Hall, we need one more reconstructed layer since currents are computed
-    ! in uawsom_get_flux: assuming one additional ghost layer (two for FOURTHORDER) was
+    ! in whiski_get_flux: assuming one additional ghost layer (two for FOURTHORDER) was
     ! added in nghostcells.
-    if(uawsom_hall) then
+    if(whiski_hall) then
       phys_req_diagonal = .true.
-      if(uawsom_4th_order) then
+      if(whiski_4th_order) then
         phys_wider_stencil = 2
       else
         phys_wider_stencil = 1
       end if
     end if
 
-    if(uawsom_ambipolar) then
+    if(whiski_ambipolar) then
       phys_req_diagonal = .true.
-      if(uawsom_ambipolar_sts) then
+      if(whiski_ambipolar_sts) then
         call sts_init()
-        if(uawsom_internal_e) then
+        if(whiski_internal_e) then
           call add_sts_method(get_ambipolar_dt,sts_set_source_ambipolar,mag(1),&
                ndir,mag(1),ndir,.true.)
         else
@@ -868,11 +868,11 @@ contains
                mag(ndir)-mom(ndir),mag(1),ndir,.true.)
         end if
       else
-        uawsom_ambipolar_exp=.true.
+        whiski_ambipolar_exp=.true.
         ! For flux ambipolar term, we need one more reconstructed layer since currents are computed
-        ! in uawsom_get_flux: assuming one additional ghost layer (two for FOURTHORDER) was
+        ! in whiski_get_flux: assuming one additional ghost layer (two for FOURTHORDER) was
         ! added in nghostcells.
-        if(uawsom_4th_order) then
+        if(whiski_4th_order) then
           phys_wider_stencil = 2
         else
           phys_wider_stencil = 1
@@ -881,32 +881,32 @@ contains
     end if
 
     ! Initialize CAK radiation force module
-    if (uawsom_cak_force) call cak_init(uawsom_gamma)
+    if (whiski_cak_force) call cak_init(whiski_gamma)
 
-  end subroutine uawsom_phys_init
+  end subroutine whiski_phys_init
 
 {^IFTHREED
-  subroutine uawsom_te_images
+  subroutine whiski_te_images
     use mod_global_parameters
     use mod_thermal_emission
 
     select case(convert_type)
       case('EIvtiCCmpi','EIvtuCCmpi')
-        call get_EUV_image(unitconvert,te_fl_uawsom)
+        call get_EUV_image(unitconvert,te_fl_whiski)
       case('ESvtiCCmpi','ESvtuCCmpi')
-        call get_EUV_spectrum(unitconvert,te_fl_uawsom)
+        call get_EUV_spectrum(unitconvert,te_fl_whiski)
       case('SIvtiCCmpi','SIvtuCCmpi')
-        call get_SXR_image(unitconvert,te_fl_uawsom)
+        call get_SXR_image(unitconvert,te_fl_whiski)
       case default
         call mpistop("Error in synthesize emission: Unknown convert_type")
       end select
-  end subroutine uawsom_te_images
+  end subroutine whiski_te_images
 }
 
 !!start th cond
   ! wrappers for STS functions in thermal_conductivity module
   ! which take as argument the tc_fluid (defined in the physics module)
-  subroutine  uawsom_sts_set_source_tc_mhd(ixI^L,ixO^L,w,x,wres,fix_conserve_at_step,my_dt,igrid,nflux)
+  subroutine  whiski_sts_set_source_tc_mhd(ixI^L,ixO^L,w,x,wres,fix_conserve_at_step,my_dt,igrid,nflux)
     use mod_global_parameters
     use mod_fix_conserve
     use mod_thermal_conduction, only: sts_set_source_tc_mhd
@@ -916,9 +916,9 @@ contains
     double precision, intent(in) :: my_dt
     logical, intent(in) :: fix_conserve_at_step
     call sts_set_source_tc_mhd(ixI^L,ixO^L,w,x,wres,fix_conserve_at_step,my_dt,igrid,nflux,tc_fl)
-  end subroutine uawsom_sts_set_source_tc_mhd
+  end subroutine whiski_sts_set_source_tc_mhd
 
-  function uawsom_get_tc_dt_mhd(w,ixI^L,ixO^L,dx^D,x) result(dtnew)
+  function whiski_get_tc_dt_mhd(w,ixI^L,ixO^L,dx^D,x) result(dtnew)
     !Check diffusion time limit dt < dx_i**2/((gamma-1)*tc_k_para_i/rho)
     !where                      tc_k_para_i=tc_k_para*B_i**2/B**2
     !and                        T=p/rho
@@ -931,9 +931,9 @@ contains
     double precision :: dtnew
 
     dtnew=get_tc_dt_mhd(w,ixI^L,ixO^L,dx^D,x,tc_fl)
-  end function uawsom_get_tc_dt_mhd
+  end function whiski_get_tc_dt_mhd
 
-  subroutine uawsom_tc_handle_small_e(w, x, ixI^L, ixO^L, step)
+  subroutine whiski_tc_handle_small_e(w, x, ixI^L, ixO^L, step)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L,ixO^L
@@ -943,11 +943,11 @@ contains
     character(len=140) :: error_msg
 
     write(error_msg,"(a,i3)") "Thermal conduction step ", step
-    call uawsom_handle_small_ei(w,x,ixI^L,ixO^L,e_,error_msg)
-  end subroutine uawsom_tc_handle_small_e
+    call whiski_handle_small_ei(w,x,ixI^L,ixO^L,e_,error_msg)
+  end subroutine whiski_tc_handle_small_e
 
   ! fill in tc_fluid fields from namelist
-  subroutine tc_params_read_uawsom(fl)
+  subroutine tc_params_read_whiski(fl)
     use mod_global_parameters, only: unitpar,par_files
     type(tc_fluid), intent(inout) :: fl
 
@@ -973,7 +973,7 @@ contains
     fl%tc_k_para = tc_k_para
     fl%tc_k_perp = tc_k_perp
     fl%tc_slope_limiter = tc_slope_limiter
-  end subroutine tc_params_read_uawsom
+  end subroutine tc_params_read_whiski
 !!end th cond
 
 !!rad cool
@@ -1089,7 +1089,7 @@ contains
     double precision   :: wnew(ixO^S, 1:nwc)
     double precision   :: rho(ixI^S)
 
-    call  uawsom_get_rho(w,x,ixI^L,ixO^L,rho(ixI^S))
+    call  whiski_get_rho(w,x,ixI^L,ixO^L,rho(ixI^S))
     wnew(ixO^S,rho_) = rho(ixO^S)
     wnew(ixO^S,mom(:)) =  w(ixO^S,mom(:))
 
@@ -1100,12 +1100,12 @@ contains
       wnew(ixO^S,mag(:))=w(ixO^S,mag(:))
     end if
 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       wnew(ixO^S,e_) = w(ixO^S,e_)
       if(has_equi_pe0) then
         wnew(ixO^S,e_) = wnew(ixO^S,e_) + block%equi_vars(ixO^S,equi_pe0_,0)* inv_gamma_1
       end if
-      if(B0field .and. .not. uawsom_internal_e) then
+      if(B0field .and. .not. whiski_internal_e) then
           wnew(ixO^S,e_)=wnew(ixO^S,e_)+0.5d0*sum(block%B0(ixO^S,:,0)**2,dim=ndim+1) &
               + sum(w(ixO^S,mag(:))*block%B0(ixO^S,:,0),dim=ndim+1)
       end if
@@ -1122,20 +1122,20 @@ contains
 
   end function convert_vars_splitting
 
-  subroutine uawsom_check_params
+  subroutine whiski_check_params
     use mod_global_parameters
     use mod_usr_methods
     use mod_convert, only: add_convert_method
 
     ! after user parameter setting
-    gamma_1=uawsom_gamma-1.d0
-    if (.not. uawsom_energy) then
-       if (uawsom_gamma <= 0.0d0) call mpistop ("Error: uawsom_gamma <= 0")
-       if (uawsom_adiab < 0.0d0) call mpistop ("Error: uawsom_adiab < 0")
-       small_pressure = uawsom_adiab*small_density**uawsom_gamma
+    gamma_1=whiski_gamma-1.d0
+    if (.not. whiski_energy) then
+       if (whiski_gamma <= 0.0d0) call mpistop ("Error: whiski_gamma <= 0")
+       if (whiski_adiab < 0.0d0) call mpistop ("Error: whiski_adiab < 0")
+       small_pressure = whiski_adiab*small_density**whiski_gamma
     else
-       if (uawsom_gamma <= 0.0d0 .or. uawsom_gamma == 1.0d0) &
-            call mpistop ("Error: uawsom_gamma <= 0 or uawsom_gamma == 1")
+       if (whiski_gamma <= 0.0d0 .or. whiski_gamma == 1.0d0) &
+            call mpistop ("Error: whiski_gamma <= 0 or whiski_gamma == 1")
        inv_gamma_1=1.d0/gamma_1
        small_e = small_pressure * inv_gamma_1
     end if
@@ -1145,15 +1145,15 @@ contains
     endif
     if(convert .or. autoconvert) then
       if(convert_type .eq. 'dat_generic_mpi') then
-        if(uawsom_dump_full_vars) then
+        if(whiski_dump_full_vars) then
           if(mype .eq. 0) print*, " add conversion method: split -> full "
           call add_convert_method(convert_vars_splitting, nw, cons_wnames, "new")
         endif
       endif
     endif
-  end subroutine uawsom_check_params
+  end subroutine whiski_check_params
 
-  subroutine uawsom_physical_units()
+  subroutine whiski_physical_units()
     use mod_global_parameters
     double precision :: mp,kB,miu0,c_lightspeed
     double precision :: a,b
@@ -1218,9 +1218,9 @@ contains
     write(*,*) 'unit_magneticfield = ', unit_magneticfield
   end if 
 
-  end subroutine uawsom_physical_units
+  end subroutine whiski_physical_units
 
-  subroutine uawsom_check_w_origin(primitive,ixI^L,ixO^L,w,flag)
+  subroutine whiski_check_w_origin(primitive,ixI^L,ixO^L,w,flag)
     use mod_global_parameters
 
     logical, intent(in) :: primitive
@@ -1237,7 +1237,7 @@ contains
     endif
     where(tmp(ixO^S) < small_density) flag(ixO^S,rho_) = .true.
 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       if(primitive) then
         tmp(ixO^S) = w(ixO^S,e_)
         if(has_equi_pe0) then
@@ -1245,7 +1245,7 @@ contains
         endif
         where(tmp(ixO^S) < small_pressure) flag(ixO^S,e_) = .true.
       else
-        if(uawsom_internal_e) then
+        if(whiski_internal_e) then
           tmp(ixO^S)=w(ixO^S,e_)
           if(has_equi_pe0) then
             tmp(ixO^S) = tmp(ixO^S)+block%equi_vars(ixO^S,equi_pe0_,0)*inv_gamma_1
@@ -1253,10 +1253,10 @@ contains
           where(tmp(ixO^S) < small_e) flag(ixO^S,e_) = .true.
         else
           tmp(ixO^S)=w(ixO^S,e_)-&
-              uawsom_kin_en(w,ixI^L,ixO^L)-&
-              uawsom_mag_en(w,ixI^L,ixO^L)-&
-              uawsom_wk_en(w,ixI^L,ixO^L)-&
-              uawsom_wA_en(w,ixI^L,ixO^L) ! Max: Added AW + kink
+              whiski_kin_en(w,ixI^L,ixO^L)-&
+              whiski_mag_en(w,ixI^L,ixO^L)-&
+              whiski_wk_en(w,ixI^L,ixO^L)-&
+              whiski_wA_en(w,ixI^L,ixO^L) ! Max: Added AW + kink
           if(has_equi_pe0) then
             tmp(ixO^S) = tmp(ixO^S)+block%equi_vars(ixO^S,equi_pe0_,0)*inv_gamma_1
           endif
@@ -1265,9 +1265,9 @@ contains
       end if
     end if
 
-  end subroutine uawsom_check_w_origin
+  end subroutine whiski_check_w_origin
 
-  subroutine uawsom_check_w_hde(primitive,ixI^L,ixO^L,w,flag)
+  subroutine whiski_check_w_hde(primitive,ixI^L,ixO^L,w,flag)
     use mod_global_parameters
 
     logical, intent(in) :: primitive
@@ -1279,19 +1279,19 @@ contains
     flag=.false.
     where(w(ixO^S,rho_) < small_density) flag(ixO^S,rho_) = .true.
 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       if(primitive) then
         where(w(ixO^S,e_) < small_pressure) flag(ixO^S,e_) = .true.
       else
-        tmp(ixO^S)=w(ixO^S,e_)-uawsom_kin_en(w,ixI^L,ixO^L)
+        tmp(ixO^S)=w(ixO^S,e_)-whiski_kin_en(w,ixI^L,ixO^L)
         where(tmp(ixO^S) < small_e) flag(ixO^S,e_) = .true.
       end if
     end if
 
-  end subroutine uawsom_check_w_hde
+  end subroutine whiski_check_w_hde
 
   !> Transform primitive variables into conservative ones
-  subroutine uawsom_to_conserved_origin(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_conserved_origin(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1301,20 +1301,20 @@ contains
     integer                         :: idir
 
     !if (fix_small_values) then
-    !  call uawsom_handle_small_values(.true., w, x, ixI^L, ixO^L, 'uawsom_to_conserved')
+    !  call whiski_handle_small_values(.true., w, x, ixI^L, ixO^L, 'whiski_to_conserved')
     !end if
 
     ! Calculate total energy from pressure, kinetic and magnetic energy and waves
-    if(uawsom_energy) then
+    if(whiski_energy) then
       w(ixO^S,e_)=w(ixO^S,p_)*inv_gamma_1&
                  +half*sum(w(ixO^S,mom(:))**2,dim=ndim+1)*w(ixO^S,rho_)&
-                 +uawsom_mag_en(w, ixI^L, ixO^L)&
-                 +uawsom_wk_en(w, ixI^L, ixO^L)&
-                 +uawsom_wA_en(w, ixI^L, ixO^L) ! Max: Added AW + kink 
-      if(uawsom_solve_eaux) w(ixO^S,eaux_)=w(ixO^S,paux_)*inv_gamma_1
+                 +whiski_mag_en(w, ixI^L, ixO^L)&
+                 +whiski_wk_en(w, ixI^L, ixO^L)&
+                 +whiski_wA_en(w, ixI^L, ixO^L) ! Max: Added AW + kink 
+      if(whiski_solve_eaux) w(ixO^S,eaux_)=w(ixO^S,paux_)*inv_gamma_1
     end if
  
-    if(uawsom_boris_simplification) then
+    if(whiski_boris_simplification) then
       inv_gamma2=1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)/w(ixO^S,rho_)*inv_squared_c
       ! Convert velocity to momentum
       do idir = 1, ndir
@@ -1326,10 +1326,10 @@ contains
         w(ixO^S, mom(idir)) = w(ixO^S,rho_)*w(ixO^S, mom(idir))
       end do
     end if
-  end subroutine uawsom_to_conserved_origin
+  end subroutine whiski_to_conserved_origin
 
   !> Transform primitive variables into conservative ones
-  subroutine uawsom_to_conserved_hde(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_conserved_hde(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1338,11 +1338,11 @@ contains
     integer                         :: idir
 
     !if (fix_small_values) then
-    !  call uawsom_handle_small_values(.true., w, x, ixI^L, ixO^L, 'uawsom_to_conserved')
+    !  call whiski_handle_small_values(.true., w, x, ixI^L, ixO^L, 'whiski_to_conserved')
     !end if
 
     ! Calculate total energy from pressure, kinetic and magnetic energy 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       w(ixO^S,e_)=w(ixO^S,p_)*inv_gamma_1&
                  +half*sum(w(ixO^S,mom(:))**2,dim=ndim+1)*w(ixO^S,rho_)
     end if
@@ -1351,10 +1351,10 @@ contains
     do idir = 1, ndir
       w(ixO^S, mom(idir)) = w(ixO^S,rho_)*w(ixO^S, mom(idir))
     end do
-  end subroutine uawsom_to_conserved_hde
+  end subroutine whiski_to_conserved_hde
 
   !> Transform primitive variables into conservative ones
-  subroutine uawsom_to_conserved_inte(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_conserved_inte(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1364,15 +1364,15 @@ contains
     integer                         :: idir
 
     !if (fix_small_values) then
-    !  call uawsom_handle_small_values(.true., w, x, ixI^L, ixO^L, 'uawsom_to_conserved')
+    !  call whiski_handle_small_values(.true., w, x, ixI^L, ixO^L, 'whiski_to_conserved')
     !end if
 
     ! Calculate total energy from pressure, kinetic and magnetic energy
-    if(uawsom_energy) then
+    if(whiski_energy) then
       w(ixO^S,e_)=w(ixO^S,p_)*inv_gamma_1
     end if
 
-    if(uawsom_boris_simplification) then
+    if(whiski_boris_simplification) then
       inv_gamma2=1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)/w(ixO^S,rho_)*inv_squared_c
       ! Convert velocity to momentum
       do idir = 1, ndir
@@ -1384,10 +1384,10 @@ contains
         w(ixO^S, mom(idir)) = w(ixO^S,rho_)*w(ixO^S, mom(idir))
       end do
     end if
-  end subroutine uawsom_to_conserved_inte
+  end subroutine whiski_to_conserved_inte
 
   !> Transform primitive variables into conservative ones
-  subroutine uawsom_to_conserved_split_rho(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_conserved_split_rho(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1396,21 +1396,21 @@ contains
     double precision                :: rho(ixI^S)
 
     !if (fix_small_values) then
-    !  call uawsom_handle_small_values(.true., w, x, ixI^L, ixO^L, 'uawsom_to_conserved')
+    !  call whiski_handle_small_values(.true., w, x, ixI^L, ixO^L, 'whiski_to_conserved')
     !end if
 
     rho(ixO^S) = w(ixO^S,rho_) + block%equi_vars(ixO^S,equi_rho0_,b0i)
     ! Calculate total energy from pressure, kinetic and magnetic energy
-    if(uawsom_energy) then
-      if(uawsom_internal_e) then
+    if(whiski_energy) then
+      if(whiski_internal_e) then
         w(ixO^S,e_)=w(ixO^S,p_)*inv_gamma_1
       else
         w(ixO^S,e_)=w(ixO^S,p_)*inv_gamma_1&
                    +half*sum(w(ixO^S,mom(:))**2,dim=ndim+1)*rho(ixO^S)&
-                   +uawsom_mag_en(w, ixI^L, ixO^L)&
-                   +uawsom_wk_en(w,ixI^L, ixO^L)&
-                   +uawsom_wA_en(w,ixI^L, ixO^L) ! Max: Added AW + kink
-        if(uawsom_solve_eaux) w(ixO^S,eaux_)=w(ixO^S,paux_)*inv_gamma_1
+                   +whiski_mag_en(w, ixI^L, ixO^L)&
+                   +whiski_wk_en(w,ixI^L, ixO^L)&
+                   +whiski_wA_en(w,ixI^L, ixO^L) ! Max: Added AW + kink
+        if(whiski_solve_eaux) w(ixO^S,eaux_)=w(ixO^S,paux_)*inv_gamma_1
       end if
     end if
 
@@ -1418,10 +1418,10 @@ contains
     do idir = 1, ndir
        w(ixO^S, mom(idir)) = rho(ixO^S) * w(ixO^S, mom(idir))
     end do
-  end subroutine uawsom_to_conserved_split_rho
+  end subroutine whiski_to_conserved_split_rho
 
   !> Transform conservative variables into primitive ones
-  subroutine uawsom_to_primitive_origin(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_primitive_origin(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1432,22 +1432,22 @@ contains
 
     if (fix_small_values) then
       ! fix small values preventing NaN numbers in the following converting
-      call uawsom_handle_small_values(.false., w, x, ixI^L, ixO^L, 'uawsom_to_primitive_origin')
+      call whiski_handle_small_values(.false., w, x, ixI^L, ixO^L, 'whiski_to_primitive_origin')
     end if
 
     inv_rho(ixO^S) = 1d0/w(ixO^S,rho_)
 
     ! Calculate pressure = (gamma-1) * (e-ek-eb) 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       w(ixO^S,p_)=gamma_1*(w(ixO^S,e_)&
-                  -uawsom_kin_en(w,ixI^L,ixO^L,inv_rho)&
-                  -uawsom_mag_en(w,ixI^L,ixO^L)&
-                  -uawsom_wk_en(w,ixI^L,ixO^L)&
-                  -uawsom_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
-      if(uawsom_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
+                  -whiski_kin_en(w,ixI^L,ixO^L,inv_rho)&
+                  -whiski_mag_en(w,ixI^L,ixO^L)&
+                  -whiski_wk_en(w,ixI^L,ixO^L)&
+                  -whiski_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
+      if(whiski_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
     end if
 
-    if(uawsom_boris_simplification) then
+    if(whiski_boris_simplification) then
       gamma2=1.d0/(1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)*inv_rho*inv_squared_c)
       ! Convert momentum to velocity
       do idir = 1, ndir
@@ -1460,10 +1460,10 @@ contains
       end do
     end if
 
-  end subroutine uawsom_to_primitive_origin
+  end subroutine whiski_to_primitive_origin
 
   !> Transform conservative variables into primitive ones
-  subroutine uawsom_to_primitive_hde(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_primitive_hde(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1474,14 +1474,14 @@ contains
 
     if (fix_small_values) then
       ! fix small values preventing NaN numbers in the following converting
-      call uawsom_handle_small_values(.false., w, x, ixI^L, ixO^L, 'uawsom_to_primitive_hde')
+      call whiski_handle_small_values(.false., w, x, ixI^L, ixO^L, 'whiski_to_primitive_hde')
     end if
 
     inv_rho(ixO^S) = 1d0/w(ixO^S,rho_)
 
     ! Calculate pressure = (gamma-1) * (e-ek)
-    if(uawsom_energy) then
-      w(ixO^S,p_)=gamma_1*(w(ixO^S,e_)-uawsom_kin_en(w,ixI^L,ixO^L,inv_rho))
+    if(whiski_energy) then
+      w(ixO^S,p_)=gamma_1*(w(ixO^S,e_)-whiski_kin_en(w,ixI^L,ixO^L,inv_rho))
     end if
 
     ! Convert momentum to velocity
@@ -1489,10 +1489,10 @@ contains
        w(ixO^S, mom(idir)) = w(ixO^S, mom(idir))*inv_rho
     end do
 
-  end subroutine uawsom_to_primitive_hde
+  end subroutine whiski_to_primitive_hde
 
   !> Transform conservative variables into primitive ones
-  subroutine uawsom_to_primitive_inte(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_primitive_inte(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1503,17 +1503,17 @@ contains
 
     if (fix_small_values) then
       ! fix small values preventing NaN numbers in the following converting
-      call uawsom_handle_small_values(.false., w, x, ixI^L, ixO^L, 'uawsom_to_primitive_inte')
+      call whiski_handle_small_values(.false., w, x, ixI^L, ixO^L, 'whiski_to_primitive_inte')
     end if
 
     inv_rho(ixO^S) = 1d0/w(ixO^S,rho_)
 
     ! Calculate pressure = (gamma-1) * e_internal
-    if(uawsom_energy) then
+    if(whiski_energy) then
       w(ixO^S,p_)=w(ixO^S,e_)*gamma_1
     end if
 
-    if(uawsom_boris_simplification) then
+    if(whiski_boris_simplification) then
       gamma2=1.d0/(1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)*inv_rho*inv_squared_c)
       ! Convert momentum to velocity
       do idir = 1, ndir
@@ -1526,10 +1526,10 @@ contains
       end do
     end if
 
-  end subroutine uawsom_to_primitive_inte
+  end subroutine whiski_to_primitive_inte
 
   !> Transform conservative variables into primitive ones
-  subroutine uawsom_to_primitive_split_rho(ixI^L,ixO^L,w,x)
+  subroutine whiski_to_primitive_split_rho(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1539,22 +1539,22 @@ contains
 
     if (fix_small_values) then
       ! fix small values preventing NaN numbers in the following converting
-      call uawsom_handle_small_values(.false., w, x, ixI^L, ixO^L, 'uawsom_to_primitive_split_rho')
+      call whiski_handle_small_values(.false., w, x, ixI^L, ixO^L, 'whiski_to_primitive_split_rho')
     end if
 
     inv_rho(ixO^S) = 1d0/(w(ixO^S,rho_) + block%equi_vars(ixO^S,equi_rho0_,b0i))
 
     ! Calculate pressure = (gamma-1) * (e-ek-eb)
-    if(uawsom_energy) then
-      if(uawsom_internal_e) then
+    if(whiski_energy) then
+      if(whiski_internal_e) then
         w(ixO^S,p_)=w(ixO^S,e_)*gamma_1
       else
         w(ixO^S,p_)=gamma_1*(w(ixO^S,e_)&
-                    -uawsom_kin_en(w,ixI^L,ixO^L,inv_rho)&
-                    -uawsom_mag_en(w,ixI^L,ixO^L)&
-                    -uawsom_wk_en(w,ixI^L,ixO^L)&
-                    -uawsom_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
-        if(uawsom_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
+                    -whiski_kin_en(w,ixI^L,ixO^L,inv_rho)&
+                    -whiski_mag_en(w,ixI^L,ixO^L)&
+                    -whiski_wk_en(w,ixI^L,ixO^L)&
+                    -whiski_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
+        if(whiski_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
       end if
     end if
     
@@ -1563,10 +1563,10 @@ contains
        w(ixO^S, mom(idir)) = w(ixO^S, mom(idir))*inv_rho
     end do
 
-  end subroutine uawsom_to_primitive_split_rho
+  end subroutine whiski_to_primitive_split_rho
 
   !> Transform internal energy to total energy
-  subroutine uawsom_ei_to_e(ixI^L,ixO^L,w,x)
+  subroutine whiski_ei_to_e(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1574,15 +1574,15 @@ contains
 
     ! Calculate total energy from internal, kinetic and magnetic energy
     w(ixI^S,e_)=w(ixI^S,e_)&
-               +uawsom_kin_en(w,ixI^L,ixI^L)&
-               +uawsom_mag_en(w,ixI^L,ixI^L)&
-               +uawsom_wk_en(w,ixI^L,ixI^L)&
-               +uawsom_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + kink
+               +whiski_kin_en(w,ixI^L,ixI^L)&
+               +whiski_mag_en(w,ixI^L,ixI^L)&
+               +whiski_wk_en(w,ixI^L,ixI^L)&
+               +whiski_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + kink
 
-  end subroutine uawsom_ei_to_e
+  end subroutine whiski_ei_to_e
 
   !> Transform total energy to internal energy
-  subroutine uawsom_e_to_ei(ixI^L,ixO^L,w,x)
+  subroutine whiski_e_to_ei(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1590,35 +1590,35 @@ contains
 
     ! Calculate ei = e - ek - eb
     w(ixI^S,e_)=w(ixI^S,e_)&
-                -uawsom_kin_en(w,ixI^L,ixI^L)&
-                -uawsom_mag_en(w,ixI^L,ixI^L)&
-                -uawsom_wk_en(w,ixI^L,ixI^L)&
-                -uawsom_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + kink
+                -whiski_kin_en(w,ixI^L,ixI^L)&
+                -whiski_mag_en(w,ixI^L,ixI^L)&
+                -whiski_wk_en(w,ixI^L,ixI^L)&
+                -whiski_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + kink
 
     if(fix_small_values) then
-      call uawsom_handle_small_ei(w,x,ixI^L,ixI^L,e_,'uawsom_e_to_ei')
+      call whiski_handle_small_ei(w,x,ixI^L,ixI^L,e_,'whiski_e_to_ei')
     end if
 
-  end subroutine uawsom_e_to_ei
+  end subroutine whiski_e_to_ei
 
   !> Transform hydrodynamic energy to internal energy
-  subroutine uawsom_e_to_ei_hde(ixI^L,ixO^L,w,x)
+  subroutine whiski_e_to_ei_hde(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
     double precision, intent(in)    :: x(ixI^S, 1:ndim)
 
     ! Calculate ei = e - ek
-    w(ixI^S,e_)=w(ixI^S,e_)-uawsom_kin_en(w,ixI^L,ixI^L)
+    w(ixI^S,e_)=w(ixI^S,e_)-whiski_kin_en(w,ixI^L,ixI^L)
 
     if(fix_small_values) then
-      call uawsom_handle_small_ei(w,x,ixI^L,ixI^L,e_,'uawsom_e_to_ei_hde')
+      call whiski_handle_small_ei(w,x,ixI^L,ixI^L,e_,'whiski_e_to_ei_hde')
     end if
 
-  end subroutine uawsom_e_to_ei_hde
+  end subroutine whiski_e_to_ei_hde
 
   !> Update eaux and transform internal energy to total energy
-  subroutine uawsom_ei_to_e_aux(ixI^L,ixO^L,w,x)
+  subroutine whiski_ei_to_e_aux(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1627,13 +1627,13 @@ contains
     w(ixI^S,eaux_)=w(ixI^S,e_)
     ! Calculate total energy from internal, kinetic and magnetic energy 
     w(ixI^S,e_)=w(ixI^S,e_)&
-               +uawsom_kin_en(w,ixI^L,ixI^L)&
-               +uawsom_mag_en(w,ixI^L,ixI^L)
+               +whiski_kin_en(w,ixI^L,ixI^L)&
+               +whiski_mag_en(w,ixI^L,ixI^L)
 
-  end subroutine uawsom_ei_to_e_aux
+  end subroutine whiski_ei_to_e_aux
 
   !> Transform total energy to internal energy via eaux as internal energy
-  subroutine uawsom_e_to_ei_aux(ixI^L,ixO^L,w,x)
+  subroutine whiski_e_to_ei_aux(ixI^L,ixO^L,w,x)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(inout) :: w(ixI^S, nw)
@@ -1641,9 +1641,9 @@ contains
 
     w(ixI^S,e_)=w(ixI^S,eaux_)
 
-  end subroutine uawsom_e_to_ei_aux
+  end subroutine whiski_e_to_ei_aux
 
-  subroutine uawsom_handle_small_values_origin(primitive, w, x, ixI^L, ixO^L, subname)
+  subroutine whiski_handle_small_values_origin(primitive, w, x, ixI^L, ixO^L, subname)
     use mod_global_parameters
     use mod_small_values
     logical, intent(in)             :: primitive
@@ -1675,7 +1675,7 @@ contains
           end if
         end do
 
-        if(uawsom_energy) then
+        if(whiski_energy) then
           if(primitive) then
            if(has_equi_pe0) then
             tmp2(ixO^S) = small_pressure - &
@@ -1692,19 +1692,19 @@ contains
             else
               tmp2(ixO^S) = small_e
             endif
-            if(uawsom_internal_e) then
+            if(whiski_internal_e) then
               where(flag(ixO^S,e_))
                 w(ixO^S,e_)=tmp2(ixO^S)
               end where
             else
               where(flag(ixO^S,e_))
                 w(ixO^S,e_) = tmp2(ixO^S)+&
-                   uawsom_kin_en(w,ixI^L,ixO^L)+&
-                   uawsom_mag_en(w,ixI^L,ixO^L)+&
-                   uawsom_wk_en(w,ixI^L,ixO^L)+&
-                   uawsom_wA_en(w,ixI^L,ixO^L) ! Max: Added AW + kink
+                   whiski_kin_en(w,ixI^L,ixO^L)+&
+                   whiski_mag_en(w,ixI^L,ixO^L)+&
+                   whiski_wk_en(w,ixI^L,ixO^L)+&
+                   whiski_wA_en(w,ixI^L,ixO^L) ! Max: Added AW + kink
              end where
-              if(uawsom_solve_eaux) then
+              if(whiski_solve_eaux) then
                 where(flag(ixO^S,e_))
                   w(ixO^S,eaux_)=tmp2(ixO^S)
                 end where
@@ -1715,32 +1715,32 @@ contains
       case ("average")
         if(primitive)then
           call small_values_average(ixI^L, ixO^L, w, x, flag, rho_)
-          if(uawsom_energy) then
+          if(whiski_energy) then
             call small_values_average(ixI^L, ixO^L, w, x, flag, p_)
           end if
         else
           ! do averaging of density
           call small_values_average(ixI^L, ixO^L, w, x, flag, rho_)
-          if(uawsom_energy) then
+          if(whiski_energy) then
              ! do averaging of internal energy
-            if(.not.uawsom_internal_e) then
+            if(.not.whiski_internal_e) then
               w(ixI^S,e_)=w(ixI^S,e_)&
-                          -uawsom_kin_en(w,ixI^L,ixI^L)&
-                          -uawsom_mag_en(w,ixI^L,ixI^L)&
-                          -uawsom_wk_en(w,ixI^L,ixI^L)&
-                          -uawsom_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + Kink
+                          -whiski_kin_en(w,ixI^L,ixI^L)&
+                          -whiski_mag_en(w,ixI^L,ixI^L)&
+                          -whiski_wk_en(w,ixI^L,ixI^L)&
+                          -whiski_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + Kink
             end if
             call small_values_average(ixI^L, ixO^L, w, x, flag, e_)
              ! convert back
-            if(.not.uawsom_internal_e) then
+            if(.not.whiski_internal_e) then
               w(ixI^S,e_)=w(ixI^S,e_)&
-                          +uawsom_kin_en(w,ixI^L,ixI^L)&
-                          +uawsom_mag_en(w,ixI^L,ixI^L)&
-                          +uawsom_wk_en(w,ixI^L,ixI^L)&
-                          +uawsom_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + Kink
+                          +whiski_kin_en(w,ixI^L,ixI^L)&
+                          +whiski_mag_en(w,ixI^L,ixI^L)&
+                          +whiski_wk_en(w,ixI^L,ixI^L)&
+                          +whiski_wA_en(w,ixI^L,ixI^L) ! Max: Added AW + Kink
             end if
             ! eaux
-            if(uawsom_solve_eaux) then
+            if(whiski_solve_eaux) then
               call small_values_average(ixI^L, ixO^L, w, x, flag, paux_)
             end if
           end if
@@ -1749,16 +1749,16 @@ contains
         if(.not.primitive) then
           !convert w to primitive
           ! Calculate pressure = (gamma-1) * (e-ek-eb)
-          if(uawsom_energy) then
-            if(uawsom_internal_e) then
+          if(whiski_energy) then
+            if(whiski_internal_e) then
               w(ixO^S,p_)=w(ixO^S,e_)*gamma_1
             else
               w(ixO^S,p_)=gamma_1*(w(ixO^S,e_)&
-                          -uawsom_kin_en(w,ixI^L,ixO^L)&
-                          -uawsom_mag_en(w,ixI^L,ixO^L)&
-                          -uawsom_wk_en(w,ixI^L,ixO^L)&
-                          -uawsom_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
-              if(uawsom_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
+                          -whiski_kin_en(w,ixI^L,ixO^L)&
+                          -whiski_mag_en(w,ixI^L,ixO^L)&
+                          -whiski_wk_en(w,ixI^L,ixO^L)&
+                          -whiski_wA_en(w,ixI^L,ixO^L)) ! Max: Added AW + kink
+              if(whiski_solve_eaux) w(ixO^S,paux_)=w(ixO^S,eaux_)*gamma_1
             end if
           end if
           ! Convert momentum to velocity
@@ -1774,10 +1774,10 @@ contains
         call small_values_error(w, x, ixI^L, ixO^L, flag, subname)
       end select
     end if
-  end subroutine uawsom_handle_small_values_origin
+  end subroutine whiski_handle_small_values_origin
 
   !> Calculate v vector
-  subroutine uawsom_get_v_origin(w,x,ixI^L,ixO^L,v)
+  subroutine whiski_get_v_origin(w,x,ixI^L,ixO^L,v)
     use mod_global_parameters
 
     integer, intent(in)           :: ixI^L, ixO^L
@@ -1787,7 +1787,7 @@ contains
     double precision :: rho(ixI^S)
     integer :: idir
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
 
     rho(ixO^S)=1.d0/rho(ixO^S)
     ! Convert momentum to velocity
@@ -1795,10 +1795,10 @@ contains
        v(ixO^S, idir) = w(ixO^S, mom(idir))*rho(ixO^S)
     end do
 
-  end subroutine uawsom_get_v_origin
+  end subroutine whiski_get_v_origin
 
   !> Calculate v vector
-  subroutine uawsom_get_v_boris(w,x,ixI^L,ixO^L,v)
+  subroutine whiski_get_v_boris(w,x,ixI^L,ixO^L,v)
     use mod_global_parameters
 
     integer, intent(in)           :: ixI^L, ixO^L
@@ -1808,7 +1808,7 @@ contains
     double precision              :: rho(ixI^S), gamma2(ixO^S)
     integer :: idir
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
 
     rho(ixO^S)=1.d0/rho(ixO^S)
     gamma2=1.d0/(1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)*rho(ixO^S)*inv_squared_c)
@@ -1817,10 +1817,10 @@ contains
        v(ixO^S, idir) = w(ixO^S, mom(idir))*rho(ixO^S)*gamma2
     end do
 
-  end subroutine uawsom_get_v_boris
+  end subroutine whiski_get_v_boris
 
   !> Calculate v component
-  subroutine uawsom_get_v_idim(w,x,ixI^L,ixO^L,idim,v)
+  subroutine whiski_get_v_idim(w,x,ixI^L,ixO^L,idim,v)
     use mod_global_parameters
 
     integer, intent(in)           :: ixI^L, ixO^L, idim
@@ -1829,19 +1829,19 @@ contains
 
     double precision              :: rho(ixI^S)
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
 
-    if(uawsom_boris_simplification) then
+    if(whiski_boris_simplification) then
       v(ixO^S) = w(ixO^S, mom(idim)) / rho(ixO^S) &
        /(1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)/rho(ixO^S)*inv_squared_c)
     else
       v(ixO^S) = w(ixO^S, mom(idim)) / rho(ixO^S)
     end if
 
-  end subroutine uawsom_get_v_idim
+  end subroutine whiski_get_v_idim
 
   !> Calculate cmax_idim=csound+abs(v_idim) within ixO^L
-  subroutine uawsom_get_cmax_origin(w,x,ixI^L,ixO^L,idim,cmax)
+  subroutine whiski_get_cmax_origin(w,x,ixI^L,ixO^L,idim,cmax)
     use mod_global_parameters
 
     integer, intent(in)          :: ixI^L, ixO^L, idim
@@ -1849,14 +1849,14 @@ contains
     double precision, intent(inout) :: cmax(ixI^S)
     double precision :: vel(ixI^S)
 
-    call uawsom_get_csound(w,x,ixI^L,ixO^L,idim,cmax)
-    call uawsom_get_v_idim(w,x,ixI^L,ixO^L,idim,vel)
+    call whiski_get_csound(w,x,ixI^L,ixO^L,idim,cmax)
+    call whiski_get_v_idim(w,x,ixI^L,ixO^L,idim,vel)
 
     cmax(ixO^S)=abs(vel(ixO^S))+cmax(ixO^S)
 
-  end subroutine uawsom_get_cmax_origin
+  end subroutine whiski_get_cmax_origin
 
-  subroutine uawsom_get_a2max(w,x,ixI^L,ixO^L,a2max)
+  subroutine whiski_get_a2max(w,x,ixI^L,ixO^L,a2max)
     use mod_global_parameters
 
     integer, intent(in)          :: ixI^L, ixO^L
@@ -1876,10 +1876,10 @@ contains
          -30.d0*w(ixO^S,1:nw)+16.d0*w(hxO^S,1:nw)-w(gxO^S,1:nw))
       a2max(i)=maxval(a2(ixO^S,i,1:nw))/12.d0/dxlevel(i)**2
     end do
-  end subroutine uawsom_get_a2max
+  end subroutine whiski_get_a2max
 
   !> get adaptive cutoff temperature for TRAC (Johnston 2019 ApJL, 873, L22)
-  subroutine uawsom_get_tcutoff(ixI^L,ixO^L,w,x,Tco_local,Tmax_local)
+  subroutine whiski_get_tcutoff(ixI^L,ixO^L,w,x,Tco_local,Tmax_local)
     use mod_global_parameters
     use mod_geometry
     integer, intent(in) :: ixI^L,ixO^L
@@ -1898,8 +1898,8 @@ contains
     logical :: lrlt(ixI^S)
 
     ! reuse lts as rhoc
-    call uawsom_get_rho(w,x,ixI^L,ixI^L,lts)
-    if(uawsom_internal_e) then
+    call whiski_get_rho(w,x,ixI^L,ixI^L,lts)
+    if(whiski_internal_e) then
       tmp1(ixI^S)=w(ixI^S,e_)*gamma_1
     else
       call phys_get_pthermal(w,x,ixI^L,ixI^L,tmp1)
@@ -1909,7 +1909,7 @@ contains
     Tmax_local=maxval(Te(ixO^S))
 
     {^IFONED
-    select case(uawsom_trac_type)
+    select case(whiski_trac_type)
     case(0)
       !> test case, fixed cutoff temperature
       block%wextra(ixI^S,Tcoff_)=2.5d5/unit_temperature
@@ -1938,11 +1938,11 @@ contains
       lts(ixO^S)=0.25d0*(lts(jxO^S)+two*lts(ixO^S)+lts(hxO^S))
       block%wextra(ixO^S,Tcoff_)=Te(ixO^S)*lts(ixO^S)**0.4d0
     case default
-      call mpistop("uawsom_trac_type not allowed for 1D simulation")
+      call mpistop("whiski_trac_type not allowed for 1D simulation")
     end select
     }
     {^NOONED
-    select case(uawsom_trac_type)
+    select case(whiski_trac_type)
     case(0)
       !> test case, fixed cutoff temperature
       block%wextra(ixI^S,Tcoff_)=2.5d5/unit_temperature
@@ -1958,7 +1958,7 @@ contains
       else
         bunitvec(ixO^S,:)=w(ixO^S,iw_mag(:))
       end if
-      if(uawsom_trac_type .gt. 1) then
+      if(whiski_trac_type .gt. 1) then
         ! B direction at cell center
         Bdir=zero
         {do ixA^D=0,1\}
@@ -2047,13 +2047,13 @@ contains
     case(3,5)
       !> do nothing here
     case default
-      call mpistop("unknown uawsom_trac_type")
+      call mpistop("unknown whiski_trac_type")
     end select
     }
-  end subroutine uawsom_get_tcutoff
+  end subroutine whiski_get_tcutoff
 
   !> get H speed for H-correction to fix the carbuncle problem at grid-aligned shock front
-  subroutine uawsom_get_H_speed(wprim,x,ixI^L,ixO^L,idim,Hspeed)
+  subroutine whiski_get_H_speed(wprim,x,ixI^L,ixO^L,idim,Hspeed)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L, idim
@@ -2067,7 +2067,7 @@ contains
     Hspeed=0.d0
     ixA^L=ixO^L^LADD1;
     do id=1,ndim
-      call uawsom_get_csound_prim(wprim,x,ixI^L,ixA^L,id,tmp)
+      call whiski_get_csound_prim(wprim,x,ixI^L,ixA^L,id,tmp)
       csound(ixA^S,id)=tmp(ixA^S)
     end do
     ixCmax^D=ixOmax^D;
@@ -2096,10 +2096,10 @@ contains
       Hspeed(ixC^S,1)=max(Hspeed(ixC^S,1),0.5d0*abs(wprim(jxC^S,mom(id))+csound(jxC^S,id)-wprim(ixA^S,mom(id))+csound(ixA^S,id)))
     end do
 
-  end subroutine uawsom_get_H_speed
+  end subroutine whiski_get_H_speed
 
   !> Estimating bounds for the minimum and maximum signal velocities without split
-  subroutine uawsom_get_cbounds(wLC,wRC,wLp,wRp,x,ixI^L,ixO^L,idim,Hspeed,cmax,cmin)
+  subroutine whiski_get_cbounds(wLC,wRC,wLp,wRp,x,ixI^L,ixO^L,idim,Hspeed,cmax,cmin)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L, idim
@@ -2122,8 +2122,8 @@ contains
       tmp2(ixO^S)=sqrt(wRp(ixO^S,rho_))
       tmp3(ixO^S)=1.d0/(tmp1(ixO^S)+tmp2(ixO^S))
       umean(ixO^S)=(wLp(ixO^S,mom(idim))*tmp1(ixO^S)+wRp(ixO^S,mom(idim))*tmp2(ixO^S))*tmp3(ixO^S)
-      call uawsom_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
-      call uawsom_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
+      call whiski_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
       dmean(ixO^S)=(tmp1(ixO^S)*csoundL(ixO^S)**2+tmp2(ixO^S)*csoundR(ixO^S)**2)*tmp3(ixO^S)+&
        0.5d0*tmp1(ixO^S)*tmp2(ixO^S)*tmp3(ixO^S)**2*&
        (wRp(ixO^S,mom(idim))-wLp(ixO^S,mom(idim)))**2
@@ -2143,7 +2143,7 @@ contains
     case (2)
       wmean(ixO^S,1:nwflux)=0.5d0*(wLC(ixO^S,1:nwflux)+wRC(ixO^S,1:nwflux))
       tmp1(ixO^S)=wmean(ixO^S,mom(idim))/wmean(ixO^S,rho_)
-      call uawsom_get_csound(wmean,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound(wmean,x,ixI^L,ixO^L,idim,csoundR)
       if(present(cmin)) then
         cmax(ixO^S,1)=max(tmp1(ixO^S)+csoundR(ixO^S),zero)
         cmin(ixO^S,1)=min(tmp1(ixO^S)-csoundR(ixO^S),zero)
@@ -2158,8 +2158,8 @@ contains
       end if
     case (3)
       ! Miyoshi 2005 JCP 208, 315 equation (67)
-      call uawsom_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
-      call uawsom_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
+      call whiski_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
       csoundL(ixO^S)=max(csoundL(ixO^S),csoundR(ixO^S))
       if(present(cmin)) then
         cmin(ixO^S,1)=min(wLp(ixO^S,mom(idim)),wRp(ixO^S,mom(idim)))-csoundL(ixO^S)
@@ -2175,10 +2175,10 @@ contains
       end if
     end select
 
-  end subroutine uawsom_get_cbounds
+  end subroutine whiski_get_cbounds
 
   !> Estimating bounds for the minimum and maximum signal velocities with rho split
-  subroutine uawsom_get_cbounds_split_rho(wLC,wRC,wLp,wRp,x,ixI^L,ixO^L,idim,Hspeed,cmax,cmin)
+  subroutine whiski_get_cbounds_split_rho(wLC,wRC,wLp,wRp,x,ixI^L,ixO^L,idim,Hspeed,cmax,cmin)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L, idim
@@ -2202,8 +2202,8 @@ contains
       tmp2(ixO^S)=sqrt(wRp(ixO^S,rho_)+block%equi_vars(ixO^S,equi_rho0_,b0i))
       tmp3(ixO^S)=1.d0/(tmp1(ixO^S)+tmp2(ixO^S))
       umean(ixO^S)=(wLp(ixO^S,mom(idim))*tmp1(ixO^S)+wRp(ixO^S,mom(idim))*tmp2(ixO^S))*tmp3(ixO^S)
-      call uawsom_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
-      call uawsom_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
+      call whiski_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
       dmean(ixO^S)=(tmp1(ixO^S)*csoundL(ixO^S)**2+tmp2(ixO^S)*csoundR(ixO^S)**2)*tmp3(ixO^S)+&
        0.5d0*tmp1(ixO^S)*tmp2(ixO^S)*tmp3(ixO^S)**2*&
        (wRp(ixO^S,mom(idim))-wLp(ixO^S,mom(idim)))**2
@@ -2223,7 +2223,7 @@ contains
     case (2)
       wmean(ixO^S,1:nwflux)=0.5d0*(wLC(ixO^S,1:nwflux)+wRC(ixO^S,1:nwflux))
       tmp1(ixO^S)=wmean(ixO^S,mom(idim))/(wmean(ixO^S,rho_)+block%equi_vars(ixO^S,equi_rho0_,b0i))
-      call uawsom_get_csound(wmean,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound(wmean,x,ixI^L,ixO^L,idim,csoundR)
       if(present(cmin)) then
         cmax(ixO^S,1)=max(tmp1(ixO^S)+csoundR(ixO^S),zero)
         cmin(ixO^S,1)=min(tmp1(ixO^S)-csoundR(ixO^S),zero)
@@ -2238,8 +2238,8 @@ contains
       end if
     case (3)
       ! Miyoshi 2005 JCP 208, 315 equation (67)
-      call uawsom_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
-      call uawsom_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
+      call whiski_get_csound_prim(wLp,x,ixI^L,ixO^L,idim,csoundL)
+      call whiski_get_csound_prim(wRp,x,ixI^L,ixO^L,idim,csoundR)
       csoundL(ixO^S)=max(csoundL(ixO^S),csoundR(ixO^S))
       if(present(cmin)) then
         cmin(ixO^S,1)=min(wLp(ixO^S,mom(idim)),wRp(ixO^S,mom(idim)))-csoundL(ixO^S)
@@ -2255,10 +2255,10 @@ contains
       end if
     end select
 
-  end subroutine uawsom_get_cbounds_split_rho
+  end subroutine whiski_get_cbounds_split_rho
 
   !> prepare velocities for ct methods
-  subroutine uawsom_get_ct_velocity(vcts,wLp,wRp,ixI^L,ixO^L,idim,cmax,cmin)
+  subroutine whiski_get_ct_velocity(vcts,wLp,wRp,ixI^L,ixO^L,idim,cmax,cmin)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L, idim
@@ -2308,10 +2308,10 @@ contains
       call mpistop('choose average, uct_contact,or uct_hll for type_ct!')
     end select
 
-  end subroutine uawsom_get_ct_velocity
+  end subroutine whiski_get_ct_velocity
 
   !> Calculate fast magnetosonic wave speed
-  subroutine uawsom_get_csound(w,x,ixI^L,ixO^L,idim,csound)
+  subroutine whiski_get_csound(w,x,ixI^L,ixO^L,idim,csound)
     use mod_global_parameters
 
     integer, intent(in)          :: ixI^L, ixO^L, idim
@@ -2326,14 +2326,14 @@ contains
       inv_rho(ixO^S) = 1d0/w(ixO^S,rho_)
     endif
 
-    call uawsom_get_csound2(w,x,ixI^L,ixO^L,csound)
+    call whiski_get_csound2(w,x,ixI^L,ixO^L,csound)
 
     ! store |B|^2 in v
-    b2(ixO^S) = uawsom_mag_en_all(w,ixI^L,ixO^L)
+    b2(ixO^S) = whiski_mag_en_all(w,ixI^L,ixO^L)
 
     cfast2(ixO^S)   = b2(ixO^S) * inv_rho+csound(ixO^S)
     AvMinCs2(ixO^S) = cfast2(ixO^S)**2-4.0d0*csound(ixO^S) &
-         * uawsom_mag_i_all(w,ixI^L,ixO^L,idim)**2 * inv_rho
+         * whiski_mag_i_all(w,ixI^L,ixO^L,idim)**2 * inv_rho
 
     where(AvMinCs2(ixO^S)<zero)
        AvMinCs2(ixO^S)=zero
@@ -2341,7 +2341,7 @@ contains
 
     AvMinCs2(ixO^S)=sqrt(AvMinCs2(ixO^S))
 
-    if (.not. uawsom_Hall) then
+    if (.not. whiski_Hall) then
        csound(ixO^S) = sqrt(half*(cfast2(ixO^S)+AvMinCs2(ixO^S)))
     else
        ! take the Hall velocity into account:
@@ -2349,13 +2349,13 @@ contains
        ! largest wavenumber supported by grid: Nyquist (in practise can reduce by some factor)
        kmax = dpi/min({dxlevel(^D)},bigdouble)*half
        csound(ixO^S) = max(sqrt(half*(cfast2(ixO^S)+AvMinCs2(ixO^S))), &
-            uawsom_etah * sqrt(b2(ixO^S))*inv_rho*kmax)
+            whiski_etah * sqrt(b2(ixO^S))*inv_rho*kmax)
     end if
 
-  end subroutine uawsom_get_csound
+  end subroutine whiski_get_csound
 
   !> Calculate fast magnetosonic wave speed
-  subroutine uawsom_get_csound_prim(w,x,ixI^L,ixO^L,idim,csound)
+  subroutine whiski_get_csound_prim(w,x,ixI^L,ixO^L,idim,csound)
     use mod_global_parameters
 
     integer, intent(in)          :: ixI^L, ixO^L, idim
@@ -2365,26 +2365,26 @@ contains
     double precision :: inv_rho(ixO^S)
     double precision :: tmp(ixI^S)
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,tmp)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,tmp)
     inv_rho(ixO^S) = 1d0/tmp(ixO^S)
 
 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       if(has_equi_pe0) then
         csound(ixO^S) = w(ixO^S,e_) + block%equi_vars(ixO^S,equi_pe0_,b0i)
       else
         csound(ixO^S) = w(ixO^S,e_)
       endif
-      csound(ixO^S)=uawsom_gamma*csound(ixO^S)*inv_rho
+      csound(ixO^S)=whiski_gamma*csound(ixO^S)*inv_rho
     else
-      csound(ixO^S)=uawsom_gamma*uawsom_adiab*tmp(ixO^S)**gamma_1
+      csound(ixO^S)=whiski_gamma*whiski_adiab*tmp(ixO^S)**gamma_1
     end if
 
     ! store |B|^2 in v
-    b2(ixO^S)        = uawsom_mag_en_all(w,ixI^L,ixO^L)
+    b2(ixO^S)        = whiski_mag_en_all(w,ixI^L,ixO^L)
     cfast2(ixO^S)   = b2(ixO^S) * inv_rho+csound(ixO^S)
     AvMinCs2(ixO^S) = cfast2(ixO^S)**2-4.0d0*csound(ixO^S) &
-         * uawsom_mag_i_all(w,ixI^L,ixO^L,idim)**2 * inv_rho
+         * whiski_mag_i_all(w,ixI^L,ixO^L,idim)**2 * inv_rho
 
     where(AvMinCs2(ixO^S)<zero)
        AvMinCs2(ixO^S)=zero
@@ -2392,7 +2392,7 @@ contains
 
     AvMinCs2(ixO^S)=sqrt(AvMinCs2(ixO^S))
 
-    if (.not. uawsom_Hall) then
+    if (.not. whiski_Hall) then
        csound(ixO^S) = sqrt(half*(cfast2(ixO^S)+AvMinCs2(ixO^S)))
     else
        ! take the Hall velocity into account:
@@ -2400,13 +2400,13 @@ contains
        ! largest wavenumber supported by grid: Nyquist (in practise can reduce by some factor)
        kmax = dpi/min({dxlevel(^D)},bigdouble)*half
        csound(ixO^S) = max(sqrt(half*(cfast2(ixO^S)+AvMinCs2(ixO^S))), &
-            uawsom_etah * sqrt(b2(ixO^S))*inv_rho*kmax)
+            whiski_etah * sqrt(b2(ixO^S))*inv_rho*kmax)
     end if
 
-  end subroutine uawsom_get_csound_prim
+  end subroutine whiski_get_csound_prim
 
   !> Calculate thermal pressure=(gamma-1)*(e-0.5*m**2/rho-b**2/2) within ixO^L
-  subroutine uawsom_get_pthermal_origin(w,x,ixI^L,ixO^L,pth)
+  subroutine whiski_get_pthermal_origin(w,x,ixI^L,ixO^L,pth)
     use mod_global_parameters
     use mod_small_values, only: trace_small_values
 
@@ -2416,22 +2416,22 @@ contains
     double precision, intent(out):: pth(ixI^S)
     integer                      :: iw, ix^D
 
-    if(uawsom_energy) then
-      if(uawsom_internal_e) then
+    if(whiski_energy) then
+      if(whiski_internal_e) then
         pth(ixO^S)=gamma_1*w(ixO^S,e_)
       else
         pth(ixO^S)=gamma_1*(w(ixO^S,e_)&
-           - uawsom_kin_en(w,ixI^L,ixO^L)&
-           - uawsom_mag_en(w,ixI^L,ixO^L)&
-           - uawsom_wk_en(w,ixI^L,ixO^L)&
-           - uawsom_wA_en(w,ixI^L,ixO^L)) !  Max: Added AW + kink
+           - whiski_kin_en(w,ixI^L,ixO^L)&
+           - whiski_mag_en(w,ixI^L,ixO^L)&
+           - whiski_wk_en(w,ixI^L,ixO^L)&
+           - whiski_wA_en(w,ixI^L,ixO^L)) !  Max: Added AW + kink
       end if
       if(has_equi_pe0) then
         pth(ixO^S) = pth(ixO^S) + block%equi_vars(ixO^S,equi_pe0_,b0i)
       endif
     else
-      call uawsom_get_rho(w,x,ixI^L,ixO^L,pth)
-      pth(ixO^S)=uawsom_adiab*pth(ixO^S)**uawsom_gamma
+      call whiski_get_rho(w,x,ixI^L,ixO^L,pth)
+      pth(ixO^S)=whiski_adiab*pth(ixO^S)**whiski_gamma
     end if
 
     if (fix_small_values) then
@@ -2446,7 +2446,7 @@ contains
       {do ix^DB= ixO^LIM^DB\}
          if(pth(ix^D)<small_pressure) then
            write(*,*) "Error: small value of gas pressure",pth(ix^D),&
-                " encountered when call uawsom_get_pthermal"
+                " encountered when call whiski_get_pthermal"
            write(*,*) "Iteration: ", it, " Time: ", global_time
            write(*,*) "Location: ", x(ix^D,:)
            write(*,*) "Cell number: ", ix^D
@@ -2461,10 +2461,10 @@ contains
       {enddo^D&\}
     end if
 
-  end subroutine uawsom_get_pthermal_origin
+  end subroutine whiski_get_pthermal_origin
 
   !> Calculate thermal pressure=(gamma-1)*(e-0.5*m**2/rho-b**2/2) within ixO^L
-  subroutine uawsom_get_pthermal_hde(w,x,ixI^L,ixO^L,pth)
+  subroutine whiski_get_pthermal_hde(w,x,ixI^L,ixO^L,pth)
     use mod_global_parameters
     use mod_small_values, only: trace_small_values
 
@@ -2474,10 +2474,10 @@ contains
     double precision, intent(out):: pth(ixI^S)
     integer                      :: iw, ix^D
 
-    if(uawsom_energy) then
-      pth(ixO^S)=gamma_1*(w(ixO^S,e_)-uawsom_kin_en(w,ixI^L,ixO^L))  
+    if(whiski_energy) then
+      pth(ixO^S)=gamma_1*(w(ixO^S,e_)-whiski_kin_en(w,ixI^L,ixO^L))  
     else
-      pth(ixO^S)=uawsom_adiab*w(ixO^S,rho_)**uawsom_gamma
+      pth(ixO^S)=whiski_adiab*w(ixO^S,rho_)**whiski_gamma
     end if
 
     if (fix_small_values) then
@@ -2492,7 +2492,7 @@ contains
       {do ix^DB= ixO^LIM^DB\}
          if(pth(ix^D)<small_pressure) then
            write(*,*) "Error: small value of gas pressure",pth(ix^D),&
-                " encountered when call uawsom_get_pthermal_hde"
+                " encountered when call whiski_get_pthermal_hde"
            write(*,*) "Iteration: ", it, " Time: ", global_time
            write(*,*) "Location: ", x(ix^D,:)
            write(*,*) "Cell number: ", ix^D
@@ -2507,47 +2507,47 @@ contains
       {enddo^D&\}
     end if
 
-  end subroutine uawsom_get_pthermal_hde
+  end subroutine whiski_get_pthermal_hde
 
   !> Calculate temperature=p/rho when in e_ the internal energy is stored
-  subroutine uawsom_get_temperature_from_eint(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_from_eint(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S) = gamma_1 * w(ixO^S, e_) /w(ixO^S,rho_)
-  end subroutine uawsom_get_temperature_from_eint
+  end subroutine whiski_get_temperature_from_eint
 
   !> Calculate temperature=p/rho when in e_ the total energy is stored
-  !> this does not check the values of uawsom_energy and uawsom_internal_e,
-  !>  uawsom_energy = .true. and uawsom_internal_e = .false.
+  !> this does not check the values of whiski_energy and whiski_internal_e,
+  !>  whiski_energy = .true. and whiski_internal_e = .false.
   !> also check small_values is avoided
-  subroutine uawsom_get_temperature_from_etot(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_from_etot(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S)=(gamma_1*(w(ixO^S,e_)&
-           - uawsom_kin_en(w,ixI^L,ixO^L)&
-           - uawsom_mag_en(w,ixI^L,ixO^L)&
-           - uawsom_wk_en(w,ixI^L,ixO^L))&
-           - uawsom_wA_en(w,ixI^L,ixO^L))/w(ixO^S,rho_) ! Max: added AW + Kink
-  end subroutine uawsom_get_temperature_from_etot
+           - whiski_kin_en(w,ixI^L,ixO^L)&
+           - whiski_mag_en(w,ixI^L,ixO^L)&
+           - whiski_wk_en(w,ixI^L,ixO^L))&
+           - whiski_wA_en(w,ixI^L,ixO^L))/w(ixO^S,rho_) ! Max: added AW + Kink
+  end subroutine whiski_get_temperature_from_etot
 
   !> Calculate temperature from hydrodynamic energy
-  subroutine uawsom_get_temperature_from_hde(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_from_hde(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S)=gamma_1*(w(ixO^S,e_)&
-           - uawsom_kin_en(w,ixI^L,ixO^L))/w(ixO^S,rho_)
-  end subroutine uawsom_get_temperature_from_hde
+           - whiski_kin_en(w,ixI^L,ixO^L))/w(ixO^S,rho_)
+  end subroutine whiski_get_temperature_from_hde
 
-  subroutine uawsom_get_temperature_from_eint_with_equi(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_from_eint_with_equi(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
@@ -2555,51 +2555,51 @@ contains
     double precision, intent(out):: res(ixI^S)
     res(ixO^S) = (gamma_1 * w(ixO^S, e_) + block%equi_vars(ixO^S,equi_pe0_,b0i)) /&
                 (w(ixO^S,rho_) +block%equi_vars(ixO^S,equi_rho0_,b0i))
-  end subroutine uawsom_get_temperature_from_eint_with_equi
+  end subroutine whiski_get_temperature_from_eint_with_equi
 
-  subroutine uawsom_get_temperature_equi(w,x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_equi(w,x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S)= block%equi_vars(ixO^S,equi_pe0_,b0i)/block%equi_vars(ixO^S,equi_rho0_,b0i)
-  end subroutine uawsom_get_temperature_equi
+  end subroutine whiski_get_temperature_equi
 
-  subroutine uawsom_get_rho_equi(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_rho_equi(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S) = block%equi_vars(ixO^S,equi_rho0_,b0i)
-  end subroutine uawsom_get_rho_equi
+  end subroutine whiski_get_rho_equi
 
-  subroutine uawsom_get_pe_equi(w,x, ixI^L, ixO^L, res)
+  subroutine whiski_get_pe_equi(w,x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S) = block%equi_vars(ixO^S,equi_pe0_,b0i)
-  end subroutine uawsom_get_pe_equi
+  end subroutine whiski_get_pe_equi
 
-  subroutine uawsom_get_temperature_from_etot_with_equi(w, x, ixI^L, ixO^L, res)
+  subroutine whiski_get_temperature_from_etot_with_equi(w, x, ixI^L, ixO^L, res)
     use mod_global_parameters
     integer, intent(in)          :: ixI^L, ixO^L
     double precision, intent(in) :: w(ixI^S, 1:nw)
     double precision, intent(in) :: x(ixI^S, 1:ndim)
     double precision, intent(out):: res(ixI^S)
     res(ixO^S)=(gamma_1*(w(ixO^S,e_)&
-           - uawsom_kin_en(w,ixI^L,ixO^L)&
-           - uawsom_mag_en(w,ixI^L,ixO^L)) +  block%equi_vars(ixO^S,equi_pe0_,b0i))&
+           - whiski_kin_en(w,ixI^L,ixO^L)&
+           - whiski_mag_en(w,ixI^L,ixO^L)) +  block%equi_vars(ixO^S,equi_pe0_,b0i))&
             /(w(ixO^S,rho_) +block%equi_vars(ixO^S,equi_rho0_,b0i))
             
-  end subroutine uawsom_get_temperature_from_etot_with_equi
+  end subroutine whiski_get_temperature_from_etot_with_equi
 
   !> Calculate the square of the thermal sound speed csound2 within ixO^L.
   !> csound2=gamma*p/rho
-  subroutine uawsom_get_csound2(w,x,ixI^L,ixO^L,csound2)
+  subroutine whiski_get_csound2(w,x,ixI^L,ixO^L,csound2)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L
     double precision, intent(in)    :: w(ixI^S,nw)
@@ -2607,17 +2607,17 @@ contains
     double precision, intent(out)   :: csound2(ixI^S)
     double precision    :: rho(ixI^S)
     
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
-    if(uawsom_energy) then
-      call uawsom_get_pthermal(w,x,ixI^L,ixO^L,csound2)
-      csound2(ixO^S)=uawsom_gamma*csound2(ixO^S)/rho(ixO^S)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
+    if(whiski_energy) then
+      call whiski_get_pthermal(w,x,ixI^L,ixO^L,csound2)
+      csound2(ixO^S)=whiski_gamma*csound2(ixO^S)/rho(ixO^S)
     else
-      csound2(ixO^S)=uawsom_gamma*uawsom_adiab*rho(ixO^S)**gamma_1
+      csound2(ixO^S)=whiski_gamma*whiski_adiab*rho(ixO^S)**gamma_1
     end if
-  end subroutine uawsom_get_csound2
+  end subroutine whiski_get_csound2
 
   !> Calculate total pressure within ixO^L including magnetic pressure
-  subroutine uawsom_get_p_total(w,x,ixI^L,ixO^L,p)
+  subroutine whiski_get_p_total(w,x,ixI^L,ixO^L,p)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L
@@ -2625,14 +2625,14 @@ contains
     double precision, intent(in)    :: x(ixI^S,1:ndim)
     double precision, intent(out)   :: p(ixI^S)
 
-    call uawsom_get_pthermal(w,x,ixI^L,ixO^L,p)
+    call whiski_get_pthermal(w,x,ixI^L,ixO^L,p)
 
     p(ixO^S) = p(ixO^S) + 0.5d0 * sum(w(ixO^S, mag(:))**2, dim=ndim+1)
 
-  end subroutine uawsom_get_p_total
+  end subroutine whiski_get_p_total
 
   !> Calculate fluxes within ixO^L without any splitting
-  subroutine uawsom_get_flux(wC,w,x,ixI^L,ixO^L,idim,f)
+  subroutine whiski_get_flux(wC,w,x,ixI^L,ixO^L,idim,f)
     use mod_global_parameters
     use mod_geometry
 
@@ -2656,20 +2656,20 @@ contains
 
     call get_zeta(w,x,ixI^L,ixO^L,zeta)
 
-    if(uawsom_energy) then 
+    if(whiski_energy) then 
       ptotal(ixO^S)=w(ixO^S,p_)+0.5d0*sum(w(ixO^S,mag(:))**2,dim=ndim+1)+&
                                 (zeta(ixO^S)+1.d0)*(w(ixO^S,wkplus_) + w(ixO^S,wkminus_))/4.d0+&
                                 (w(ixO^S,wAplus_) + w(ixO^S,wAminus_))/2.0d0 ! Max: Added AW + Kink pressure
     else
-      ptotal(ixO^S)=uawsom_adiab*w(ixO^S,rho_)**uawsom_gamma+0.5d0*sum(w(ixO^S,mag(:))**2,dim=ndim+1)
+      ptotal(ixO^S)=whiski_adiab*w(ixO^S,rho_)**whiski_gamma+0.5d0*sum(w(ixO^S,mag(:))**2,dim=ndim+1)
     end if
 
-    if (uawsom_Hall) then
-      call uawsom_getv_Hall(w,x,ixI^L,ixO^L,vHall)
+    if (whiski_Hall) then
+      call whiski_getv_Hall(w,x,ixI^L,ixO^L,vHall)
     end if
 
     ! Get flux of tracer
-    do iw=1,uawsom_n_tracer
+    do iw=1,whiski_n_tracer
       f(ixO^S,tracer(iw))=w(ixO^S,mom(idim))*w(ixO^S,tracer(iw))
     end do
 
@@ -2687,8 +2687,8 @@ contains
 
     ! Get flux of energy
     ! f_i[e]=v_i*e+v_i*ptotal-b_i*(b_k*v_k) + Q-wkplus + Q+wkminus ! Max: + Z-wAplus + Z+wAminus for AWs TVD 2024 Eqn. 78
-    if(uawsom_energy) then
-      if (uawsom_internal_e) then
+    if(whiski_energy) then
+      if (whiski_internal_e) then
          f(ixO^S,e_)=w(ixO^S,mom(idim))*wC(ixO^S,e_)
          ! Max: Adding AW + Kink to flux of energy. Note: mu (magnetic permeability) = 1 in cgs so does not appear here           
       else
@@ -2700,8 +2700,8 @@ contains
             w(ixO^S,wAplus_)*(w(ixO^S,mom(idim)) - w(ixO^S,mag(idim))/(w(ixO^S,rho_)**0.5d0))
 
 
-        if(uawsom_solve_eaux) f(ixO^S,eaux_)=w(ixO^S,mom(idim))*wC(ixO^S,eaux_)
-        if(uawsom_Hall) then
+        if(whiski_solve_eaux) f(ixO^S,eaux_)=w(ixO^S,mom(idim))*wC(ixO^S,eaux_)
+        if(whiski_Hall) then
         ! f_i[e]= f_i[e] + vHall_i*(b_k*b_k) - b_i*(vHall_k*b_k)
           f(ixO^S,e_) = f(ixO^S,e_) + vHall(ixO^S,idim) * &
              sum(w(ixO^S, mag(:))**2,dim=ndim+1) &
@@ -2715,14 +2715,14 @@ contains
     do idir=1,ndir
       if (idim==idir) then
         ! f_i[b_i] should be exactly 0, so we do not use the transport flux
-        if (uawsom_glm) then
+        if (whiski_glm) then
            f(ixO^S,mag(idir))=w(ixO^S,psi_)
         else
            f(ixO^S,mag(idir))=zero
         end if
       else
         f(ixO^S,mag(idir))=w(ixO^S,mom(idim))*w(ixO^S,mag(idir))-w(ixO^S,mag(idim))*w(ixO^S,mom(idir))
-        if (uawsom_Hall) then
+        if (whiski_Hall) then
           ! f_i[b_k] = f_i[b_k] + vHall_i*b_k - vHall_k*b_i
           f(ixO^S,mag(idir)) = f(ixO^S,mag(idir)) &
                - vHall(ixO^S,idir)*w(ixO^S,mag(idim)) &
@@ -2751,18 +2751,18 @@ contains
     ! Max: compute flux of wAplus Z-wAplus
     f(ixO^S,wAplus_)= w(ixO^S,wAplus_)*(w(ixO^S,mom(idim))-w(ixO^S,mag(idim))/(w(ixO^S,rho_)**0.5d0))
 
-    if (uawsom_glm) then
+    if (whiski_glm) then
       !f_i[psi]=Ch^2*b_{i} Eq. 24e and Eq. 38c Dedner et al 2002 JCP, 175, 645
       f(ixO^S,psi_)  = cmax_global**2*w(ixO^S,mag(idim))
     end if
 
     ! Contributions of ambipolar term in explicit scheme
-    if(uawsom_ambipolar_exp.and. .not.stagger_grid) then
+    if(whiski_ambipolar_exp.and. .not.stagger_grid) then
       ! ambipolar electric field
       ! E_ambi=-eta_ambi*JxBxB=-JaxBxB=B^2*Ja-(Ja dot B)*B
-      !Ja=eta_ambi*J=J * uawsom_eta_ambi/rho**2
+      !Ja=eta_ambi*J=J * whiski_eta_ambi/rho**2
       allocate(Jambi(ixI^S,1:3))
-      call uawsom_get_Jambi(w,x,ixI^L,ixO^L,Jambi)
+      call whiski_get_Jambi(w,x,ixI^L,ixO^L,Jambi)
       allocate(btot(ixO^S,1:3))
       btot(ixO^S,1:3) = w(ixO^S,mag(1:3))
       allocate(tmp2(ixO^S),tmp3(ixO^S))
@@ -2786,17 +2786,17 @@ contains
           f(ixO^S,mag(2))= f(ixO^S,mag(2)) + tmp2(ixO^S) * Jambi(ixO^S,1) - tmp3(ixO^S) * btot(ixO^S,1)
       endselect
 
-      if(uawsom_energy .and. .not. uawsom_internal_e) then
+      if(whiski_energy .and. .not. whiski_internal_e) then
         f(ixO^S,e_) = f(ixO^S,e_) + tmp2(ixO^S) *  tmp(ixO^S)
       endif
 
       deallocate(Jambi,btot,tmp2,tmp3)
     endif
 
-  end subroutine uawsom_get_flux
+  end subroutine whiski_get_flux
 
   !> Calculate fluxes within ixO^L with possible splitting
-  subroutine uawsom_get_flux_split(wC,w,x,ixI^L,ixO^L,idim,f)
+  subroutine whiski_get_flux_split(wC,w,x,ixI^L,ixO^L,idim,f)
     use mod_global_parameters
     use mod_geometry
 
@@ -2817,21 +2817,21 @@ contains
     double precision :: tmp4(ixO^S), denom(ixO^S)
 
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,tmp)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,tmp)
     ! Get flux of density
     f(ixO^S,rho_)=w(ixO^S,mom(idim))*tmp(ixO^S)
     ! pgas is time dependent only
-    if(uawsom_energy) then
+    if(whiski_energy) then
       pgas(ixO^S)=w(ixO^S,p_)
     else
-      pgas(ixO^S)=uawsom_adiab*tmp(ixO^S)**uawsom_gamma
+      pgas(ixO^S)=whiski_adiab*tmp(ixO^S)**whiski_gamma
       if(has_equi_pe0) then
         pgas(ixO^S)=pgas(ixO^S)-block%equi_vars(ixO^S,equi_pe0_,b0i)
       endif
     end if
 
-    if (uawsom_Hall) then
-      call uawsom_getv_Hall(w,x,ixI^L,ixO^L,vHall)
+    if (whiski_Hall) then
+      call whiski_getv_Hall(w,x,ixI^L,ixO^L,vHall)
     end if
 
     if(B0field) then
@@ -2848,7 +2848,7 @@ contains
                                 (w(ixO^S,wAplus_) + w(ixO^S,wAminus_))/2.d0 ! Max: added AW + kink pressure
 
     ! Get flux of tracer
-    do iw=1,uawsom_n_tracer
+    do iw=1,whiski_n_tracer
       f(ixO^S,tracer(iw))=w(ixO^S,mom(idim))*w(ixO^S,tracer(iw))
     end do
 
@@ -2882,8 +2882,8 @@ contains
     ! f_i[e]=v_i*e+v_i*ptotal-b_i*(b_k*v_k) ! Max: Eqn 78 TVD 2024, inside divergence ie div((rho*v^2/2 + p/gamma-1 + B^2/2mu)v - B*v.B/mu)
     !                                       
     ! Max: This subtraction in the flux calculation a few lines down is because wkplus carries wave energy into the Sun
-    if(uawsom_energy) then
-      if (uawsom_internal_e) then
+    if(whiski_energy) then
+      if (whiski_internal_e) then
          f(ixO^S,e_)=w(ixO^S,mom(idim))*wC(ixO^S,e_)
       else
          f(ixO^S,e_)=w(ixO^S,mom(idim))*(wC(ixO^S,e_)+ptotal(ixO^S))&
@@ -2893,10 +2893,10 @@ contains
             w(ixO^S,wAminus_)*B(ixO^S,idim)/(w(ixO^S,rho_)**0.5d0) -&                          
             w(ixO^S,wAplus_)*B(ixO^S,idim)/(w(ixO^S,rho_)**0.5d0)
 
-        if(uawsom_solve_eaux) f(ixO^S,eaux_)=w(ixO^S,mom(idim))*wC(ixO^S,eaux_)
-        if (uawsom_Hall) then
+        if(whiski_solve_eaux) f(ixO^S,eaux_)=w(ixO^S,mom(idim))*wC(ixO^S,eaux_)
+        if (whiski_Hall) then
         ! f_i[e]= f_i[e] + vHall_i*(b_k*b_k) - b_i*(vHall_k*b_k)
-           if (uawsom_etah>zero) then
+           if (whiski_etah>zero) then
               f(ixO^S,e_) = f(ixO^S,e_) + vHall(ixO^S,idim) * &
                  sum(w(ixO^S, mag(:))*B(ixO^S,:),dim=ndim+1) &
                  - B(ixO^S,idim) * sum(vHall(ixO^S,:)*w(ixO^S,mag(:)),dim=ndim+1)
@@ -2914,7 +2914,7 @@ contains
     do idir=1,ndir
       if (idim==idir) then
         ! f_i[b_i] should be exactly 0, so we do not use the transport flux
-        if (uawsom_glm) then
+        if (whiski_glm) then
            f(ixO^S,mag(idir))=w(ixO^S,psi_)
         else
            f(ixO^S,mag(idir))=zero
@@ -2922,9 +2922,9 @@ contains
       else
         f(ixO^S,mag(idir))=w(ixO^S,mom(idim))*B(ixO^S,idir)-B(ixO^S,idim)*w(ixO^S,mom(idir))
 
-        if (uawsom_Hall) then
+        if (whiski_Hall) then
           ! f_i[b_k] = f_i[b_k] + vHall_i*b_k - vHall_k*b_i
-          if (uawsom_etah>zero) then
+          if (whiski_etah>zero) then
             f(ixO^S,mag(idir)) = f(ixO^S,mag(idir)) &
                  - vHall(ixO^S,idir)*B(ixO^S,idim) &
                  + vHall(ixO^S,idim)*B(ixO^S,idir)
@@ -2954,18 +2954,18 @@ contains
     ! Max: compute flux of wAplus
     f(ixO^S,wAplus_)= w(ixO^S,wAplus_)*(w(ixO^S,mom(idim))-B(ixO^S,idim)/(w(ixO^S,rho_)**0.5d0))
 
-    if (uawsom_glm) then
+    if (whiski_glm) then
       !f_i[psi]=Ch^2*b_{i} Eq. 24e and Eq. 38c Dedner et al 2002 JCP, 175, 645
       f(ixO^S,psi_)  = cmax_global**2*w(ixO^S,mag(idim))
     end if
 
     ! Contributions of ambipolar term in explicit scheme
-    if(uawsom_ambipolar_exp.and. .not.stagger_grid) then
+    if(whiski_ambipolar_exp.and. .not.stagger_grid) then
       ! ambipolar electric field
       ! E_ambi=-eta_ambi*JxBxB=-JaxBxB=B^2*Ja-(Ja dot B)*B
-      !Ja=eta_ambi*J=J * uawsom_eta_ambi/rho**2
+      !Ja=eta_ambi*J=J * whiski_eta_ambi/rho**2
       allocate(Jambi(ixI^S,1:3))
-      call uawsom_get_Jambi(w,x,ixI^L,ixO^L,Jambi)
+      call whiski_get_Jambi(w,x,ixI^L,ixO^L,Jambi)
       allocate(btot(ixO^S,1:3))
       if(B0field) then
         do idir=1,3
@@ -2998,7 +2998,7 @@ contains
           f(ixO^S,mag(2))= f(ixO^S,mag(2)) + tmp2(ixO^S) * Jambi(ixO^S,1) - tmp3(ixO^S) * btot(ixO^S,1)
       endselect
 
-      if(uawsom_energy .and. .not. uawsom_internal_e) then
+      if(whiski_energy .and. .not. whiski_internal_e) then
         f(ixO^S,e_) = f(ixO^S,e_) + tmp2(ixO^S) *  tmp(ixO^S)
         if(B0field) f(ixO^S,e_) = f(ixO^S,e_) +  tmp3(ixO^S) *  tmp4(ixO^S)
       endif
@@ -3006,12 +3006,12 @@ contains
       deallocate(Jambi,btot,tmp2,tmp3)
     endif
 
-  end subroutine uawsom_get_flux_split
+  end subroutine whiski_get_flux_split
 
   !> Source terms J.E in internal energy.
   !> For the ambipolar term E = ambiCoef * JxBxB=ambiCoef * B^2(-J_perpB)
   !=> the source term J.E = ambiCoef * B^2 * J_perpB^2 = ambiCoef * JxBxB^2/B^2
-  !> ambiCoef is calculated as uawsom_ambi_coef/rho^2,  see also the subroutine uawsom_get_Jambi
+  !> ambiCoef is calculated as whiski_ambi_coef/rho^2,  see also the subroutine whiski_get_Jambi
   subroutine add_source_ambipolar_internal_energy(qdt,ixI^L,ixO^L,wCT,w,x,ie)
     use mod_global_parameters
     integer, intent(in)             :: ixI^L, ixO^L,ie
@@ -3021,14 +3021,14 @@ contains
     double precision :: tmp(ixI^S)
     double precision :: jxbxb(ixI^S,1:3)
 
-    call uawsom_get_jxbxb(wCT,x,ixI^L,ixO^L,jxbxb)
-    tmp(ixO^S) = sum(jxbxb(ixO^S,1:3)**2,dim=ndim+1) / uawsom_mag_en_all(wCT, ixI^L, ixO^L)
+    call whiski_get_jxbxb(wCT,x,ixI^L,ixO^L,jxbxb)
+    tmp(ixO^S) = sum(jxbxb(ixO^S,1:3)**2,dim=ndim+1) / whiski_mag_en_all(wCT, ixI^L, ixO^L)
     call multiplyAmbiCoef(ixI^L,ixO^L,tmp,wCT,x)
     w(ixO^S,ie)=w(ixO^S,ie)+qdt * tmp
 
   end subroutine add_source_ambipolar_internal_energy
 
-  subroutine uawsom_get_jxbxb(w,x,ixI^L,ixO^L,res)
+  subroutine whiski_get_jxbxb(w,x,ixI^L,ixO^L,res)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L
@@ -3062,7 +3062,7 @@ contains
     do idir=idirmin,3
       res(ixO^S,idir) = btot(ixO^S,idir) * tmp(ixO^S) - current(ixO^S,idir) * b2(ixO^S)
     enddo
-  end subroutine uawsom_get_jxbxb
+  end subroutine whiski_get_jxbxb
 
   !> Sets the sources for the ambipolar
   !> this is used for the STS method
@@ -3089,15 +3089,15 @@ contains
 
     fluxall=zero
 
-    call uawsom_get_jxbxb(w,x,ixI^L,ixA^L,tmp)
+    call whiski_get_jxbxb(w,x,ixI^L,ixA^L,tmp)
 
     !set electric field in tmp: E=nuA * jxbxb, where nuA=-etaA/rho^2
     do i=1,3
-      !tmp(ixA^S,i) = -(uawsom_eta_ambi/w(ixA^S, rho_)**2) * tmp(ixA^S,i)
+      !tmp(ixA^S,i) = -(whiski_eta_ambi/w(ixA^S, rho_)**2) * tmp(ixA^S,i)
       call multiplyAmbiCoef(ixI^L,ixA^L,tmp(ixI^S,i),w,x)
     enddo
 
-    if(uawsom_energy .and. .not.uawsom_internal_e) then
+    if(whiski_energy .and. .not.whiski_internal_e) then
       !btot should be only mag. pert.
       btot(ixA^S,1:3)=0.d0
       !if(B0field) then
@@ -3296,7 +3296,7 @@ contains
     double precision              :: tmp(ixI^S)
 
     ^D&dxarr(^D)=dx^D;
-    tmp(ixO^S) = uawsom_mag_en_all(w, ixI^L, ixO^L)
+    tmp(ixO^S) = whiski_mag_en_all(w, ixI^L, ixO^L)
     call multiplyAmbiCoef(ixI^L,ixO^L,tmp,w,x)
     coef = maxval(abs(tmp(ixO^S)))
     if(coef/=0.d0) then
@@ -3313,7 +3313,7 @@ contains
   end function get_ambipolar_dt
 
   !> multiply res by the ambipolar coefficient
-  !> The ambipolar coefficient is calculated as -uawsom_eta_ambi/rho^2
+  !> The ambipolar coefficient is calculated as -whiski_eta_ambi/rho^2
   !> The user may mask its value in the user file
   !> by implemneting usr_mask_ambipolar subroutine
   subroutine multiplyAmbiCoef(ixI^L,ixO^L,res,w,x)
@@ -3324,9 +3324,9 @@ contains
     double precision :: tmp(ixI^S)
     double precision :: rho(ixI^S)
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
     tmp=0.d0
-    tmp(ixO^S)=-uawsom_eta_ambi/rho(ixO^S)**2
+    tmp(ixO^S)=-whiski_eta_ambi/rho(ixO^S)**2
     if (associated(usr_mask_ambipolar)) then
       call usr_mask_ambipolar(ixI^L,ixO^L,w,x,tmp)
     end if
@@ -3335,7 +3335,7 @@ contains
   end subroutine multiplyAmbiCoef
 
   !> w[iws]=w[iws]+qdt*S[iws,wCT] where S is the source based on wCT within ixO
-  subroutine uawsom_add_source(qdt,ixI^L,ixO^L,wCT,w,x,qsourcesplit,active,wCTprim)
+  subroutine whiski_add_source(qdt,ixI^L,ixO^L,wCT,w,x,qsourcesplit,active,wCTprim)
     use mod_global_parameters
     use mod_radiative_cooling, only: radiative_cooling_add_source
     use mod_viscosity, only: viscosity_add_source
@@ -3351,12 +3351,12 @@ contains
     double precision, intent(in), optional :: wCTprim(ixI^S,1:nw)
 
     if (.not. qsourcesplit) then
-      if(uawsom_internal_e) then
+      if(whiski_internal_e) then
         ! Source for solving internal energy
         active = .true.
         call internal_energy_add_source(qdt,ixI^L,ixO^L,wCT,w,x,e_)
       else
-        if(uawsom_solve_eaux) then
+        if(whiski_solve_eaux) then
           ! Source for auxiliary internal energy equation
           active = .true.
           call internal_energy_add_source(qdt,ixI^L,ixO^L,wCT,w,x,eaux_)
@@ -3450,31 +3450,31 @@ contains
     end if
     }
 
-    if(uawsom_radiative_cooling) then
+    if(whiski_radiative_cooling) then
       call radiative_cooling_add_source(qdt,ixI^L,ixO^L,wCT,&
            w,x,qsourcesplit,active, rc_fl)
     end if
 
-    if(uawsom_viscosity) then
+    if(whiski_viscosity) then
       call viscosity_add_source(qdt,ixI^L,ixO^L,wCT,&
-           w,x,uawsom_energy,qsourcesplit,active)
+           w,x,whiski_energy,qsourcesplit,active)
     end if
 
-    if(uawsom_gravity) then
+    if(whiski_gravity) then
       call gravity_add_source(qdt,ixI^L,ixO^L,wCT,&
            w,x,gravity_energy,qsourcesplit,active)
     end if
 
-    if(uawsom_energy .and. .not. uawsom_internal_e) then
+    if(whiski_energy .and. .not. whiski_internal_e) then
       call w_add_source(qdt,ixI^L,ixO^L,wCT,&
-           w,x,uawsom_energy,qsourcesplit,active)
+           w,x,whiski_energy,qsourcesplit,active)
     end if
 
-    if (uawsom_cak_force) then
-      call cak_add_source(qdt,ixI^L,ixO^L,wCT,w,x,uawsom_energy,qsourcesplit,active)
+    if (whiski_cak_force) then
+      call cak_add_source(qdt,ixI^L,ixO^L,wCT,w,x,whiski_energy,qsourcesplit,active)
     end if
 
-  end subroutine uawsom_add_source
+  end subroutine whiski_add_source
 
   subroutine add_pe0_divv(qdt,ixI^L,ixO^L,wCT,w,x)
     use mod_global_parameters
@@ -3487,7 +3487,7 @@ contains
     double precision                :: v(ixI^S,1:ndir)
     double precision                :: divv(ixI^S)
 
-    call uawsom_get_v(wCT,x,ixI^L,ixI^L,v)
+    call whiski_get_v(wCT,x,ixI^L,ixI^L,v)
 
     if(slab_uniform) then
       if(nghostcells .gt. 2) then
@@ -3538,7 +3538,7 @@ contains
     if(qsourcesplit .eqv. .false.) then
       active = .true.
   
-      call uawsom_get_v(wCT,x,ixI^L,ixI^L,v)
+      call whiski_get_v(wCT,x,ixI^L,ixI^L,v)
 
       if(slab_uniform) then
         if(nghostcells .gt. 2) then
@@ -3596,7 +3596,7 @@ contains
       !term1k(ixO^S) = vk(ixO^S) * (b_1(ixO^S)*d_lnvk_1(ixO^S) + b_2*d_lnvk_2(ixO^S) + b_3*d_lnvk_3(ixO^S))
 
       !> coordinate indpendent calculation at wCT of b.curlv
-      !call uawsom_get_v(wCT,x,ixI^L,ixI^L,v)
+      !call whiski_get_v(wCT,x,ixI^L,ixI^L,v)
       !call curlvector(v, ixI^L, ixO^L, curlv, idirmin, 1, 3)
       !term2(ixO^S) = b_1(ixO^S)*curlv(ixO^S,1) + b_2(ixO^S)*curlv(ixO^S,2) + b_3(ixO^S)*curlv(ixO^S,3)
       
@@ -3657,12 +3657,12 @@ contains
     double precision, intent(inout) :: JxB(ixI^S,3)
     double precision                :: a(ixI^S,3), b(ixI^S,3)
     integer                         :: idir, idirmin
-    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for uawsom
+    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for whiski
     double precision :: current(ixI^S,7-2*ndir:3)
 
     b=0.0d0
     do idir = 1, ndir
-      b(ixO^S, idir) = uawsom_mag_i_all(w, ixI^L, ixO^L,idir)
+      b(ixO^S, idir) = whiski_mag_i_all(w, ixI^L, ixO^L,idir)
     end do
 
     ! store J current in a
@@ -3686,7 +3686,7 @@ contains
     double precision, intent(inout) :: w(ixI^S,1:nw)
     double precision                :: v(ixI^S,1:ndir),divv(ixI^S)
 
-    call uawsom_get_v(wCT,x,ixI^L,ixI^L,v)
+    call whiski_get_v(wCT,x,ixI^L,ixI^L,v)
     if(slab_uniform) then
       if(nghostcells .gt. 2) then
         call divvector(v,ixI^L,ixO^L,divv,sixthorder=.true.)
@@ -3697,15 +3697,15 @@ contains
      call divvector(v,ixI^L,ixO^L,divv)
     end if
     w(ixO^S,ie)=w(ixO^S,ie)-qdt*wCT(ixO^S,ie)*gamma_1*divv(ixO^S)
-    if(uawsom_ambipolar)then
+    if(whiski_ambipolar)then
        call add_source_ambipolar_internal_energy(qdt,ixI^L,ixO^L,wCT,w,x,ie)
     end if
     if(fix_small_values) then
-      call uawsom_handle_small_ei(w,x,ixI^L,ixO^L,ie,'internal_energy_add_source')
+      call whiski_handle_small_ei(w,x,ixI^L,ixO^L,ie,'internal_energy_add_source')
     end if
   end subroutine internal_energy_add_source  
 
-  subroutine uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+  subroutine whiski_get_rho(w,x,ixI^L,ixO^L,rho)
     use mod_global_parameters
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S,1:nw),x(ixI^S,1:ndim)
@@ -3717,7 +3717,7 @@ contains
       rho(ixO^S) = w(ixO^S,rho_)
     endif
 
-  end subroutine uawsom_get_rho
+  end subroutine whiski_get_rho
   
   subroutine get_zeta(w,x,ixI^L,ixO^L,zeta)
     use mod_global_parameters
@@ -3731,7 +3731,7 @@ contains
   end subroutine get_zeta
 
   !> handle small or negative internal energy
-  subroutine uawsom_handle_small_ei(w, x, ixI^L, ixO^L, ie, subname)
+  subroutine whiski_handle_small_ei(w, x, ixI^L, ixO^L, ie, subname)
     use mod_global_parameters
     use mod_small_values
     integer, intent(in)             :: ixI^L,ixO^L, ie
@@ -3764,7 +3764,7 @@ contains
       case default
         ! small values error shows primitive variables
         w(ixO^S,e_)=w(ixO^S,e_)*gamma_1
-        call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+        call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
         do idir = 1, ndir
            w(ixO^S, mom(idir)) = w(ixO^S, mom(idir))/rho(ixO^S)
         end do
@@ -3772,7 +3772,7 @@ contains
       end select
     end if
 
-  end subroutine uawsom_handle_small_ei
+  end subroutine whiski_handle_small_ei
 
   !> Source terms after split off time-independent magnetic field
   subroutine add_source_B0split(qdt,ixI^L,ixO^L,wCT,w,x)
@@ -3809,16 +3809,16 @@ contains
       ! store full magnetic field B0+B1 in b
       if(.not.B0field_forcefree) b(ixO^S,:)=b(ixO^S,:)+block%B0(ixO^S,:,0)
       ! store velocity in a
-      call uawsom_get_v(wCT,x,ixI^L,ixO^L,a(ixI^S,1:ndir))
+      call whiski_get_v(wCT,x,ixI^L,ixO^L,a(ixI^S,1:ndir))
       call cross_product(ixI^L,ixO^L,a,b,axb)
       axb(ixO^S,:)=axb(ixO^S,:)*qdt
       ! add -(vxB) dot J0 source term in energy equation
       do idir=7-2*ndir,3
         w(ixO^S,e_)=w(ixO^S,e_)-axb(ixO^S,idir)*block%J0(ixO^S,idir)
       end do
-      if(uawsom_ambipolar) then
+      if(whiski_ambipolar) then
         !reuse axb
-        call uawsom_get_jxbxb(wCT,x,ixI^L,ixO^L,axb)
+        call whiski_get_jxbxb(wCT,x,ixI^L,ixO^L,axb)
         ! source J0 * E
         do idir=7-2*ndim,3
           !set electric field in jxbxb: E=nuA * jxbxb, where nuA=-etaA/rho^2
@@ -3828,7 +3828,7 @@ contains
       endif
     end if
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_B0')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_B0')
 
   end subroutine add_source_B0split
 
@@ -3850,12 +3850,12 @@ contains
 
     double precision :: tmp(ixI^S),tmp2(ixI^S)
 
-    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for uawsom
+    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for whiski
     double precision :: current(ixI^S,7-2*ndir:3),eta(ixI^S)
     double precision :: gradeta(ixI^S,1:ndim), Bf(ixI^S,1:ndir)
 
     ! Calculating resistive sources involve one extra layer
-    if (uawsom_4th_order) then
+    if (whiski_4th_order) then
       ixA^L=ixO^L^LADD2;
    else
       ixA^L=ixO^L^LADD1;
@@ -3867,8 +3867,8 @@ contains
     ! Calculate current density and idirmin
     call get_current(wCT,ixI^L,ixO^L,idirmin,current)
 
-    if (uawsom_eta>zero)then
-       eta(ixA^S)=uawsom_eta
+    if (whiski_eta>zero)then
+       eta(ixA^S)=whiski_eta
        gradeta(ixO^S,1:ndim)=zero
     else
        call usr_special_resistivity(wCT,ixI^L,ixA^L,idirmin,x,current,eta)
@@ -3887,7 +3887,7 @@ contains
 
     do idir=1,ndir
        ! Put B_idir into tmp2 and eta*Laplace B_idir into tmp
-       if (uawsom_4th_order) then
+       if (whiski_4th_order) then
          tmp(ixO^S)=zero
          tmp2(ixI^S)=Bf(ixI^S,idir)
          do idim=1,ndim
@@ -3914,7 +3914,7 @@ contains
        tmp(ixO^S)=tmp(ixO^S)*eta(ixO^S)
 
        ! Subtract grad(eta) x J = eps_ijk d_j eta J_k if eta is non-constant
-       if (uawsom_eta<zero)then
+       if (whiski_eta<zero)then
           do jdir=1,ndim; do kdir=idirmin,3
              if (lvc(idir,jdir,kdir)/=0)then
                 if (lvc(idir,jdir,kdir)==1)then
@@ -3933,17 +3933,17 @@ contains
        end if
     end do ! idir
 
-    if(uawsom_energy) then
+    if(whiski_energy) then
       ! de/dt+=eta*J**2
       tmp(ixO^S)=qdt*eta(ixO^S)*sum(current(ixO^S,:)**2,dim=ndim+1)
       w(ixO^S,e_)=w(ixO^S,e_)+tmp(ixO^S)
-      if(uawsom_solve_eaux) then
+      if(whiski_solve_eaux) then
         ! add eta*J**2 source term in the internal energy equation
         w(ixO^S,eaux_)=w(ixO^S,eaux_)+tmp(ixO^S)
       end if
     end if
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_res1')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_res1')
 
   end subroutine add_source_res1
 
@@ -3959,7 +3959,7 @@ contains
     double precision, intent(in)    :: wCT(ixI^S,1:nw), x(ixI^S,1:ndim)
     double precision, intent(inout) :: w(ixI^S,1:nw)
 
-    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for uawsom
+    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for whiski
     double precision :: current(ixI^S,7-2*ndir:3),eta(ixI^S),curlj(ixI^S,1:3)
     double precision :: tmpvec(ixI^S,1:3),tmp(ixO^S)
     integer :: ixA^L,idir,idirmin,idirmin1
@@ -3975,9 +3975,9 @@ contains
     call get_current(wCT,ixI^L,ixA^L,idirmin,current)
 
     tmpvec=zero
-    if(uawsom_eta>zero)then
+    if(whiski_eta>zero)then
       do idir=idirmin,3
-        tmpvec(ixA^S,idir)=current(ixA^S,idir)*uawsom_eta
+        tmpvec(ixA^S,idir)=current(ixA^S,idir)*whiski_eta
       end do
     else
       call usr_special_resistivity(wCT,ixI^L,ixA^L,idirmin,x,current,eta)
@@ -3997,9 +3997,9 @@ contains
       w(ixO^S,mag(1:ndir)) = w(ixO^S,mag(1:ndir))-qdt*curlj(ixO^S,1:ndir)
     end if
 
-    if(uawsom_energy) then
-      if(uawsom_eta>zero)then
-        tmp(ixO^S)=qdt*uawsom_eta*sum(current(ixO^S,:)**2,dim=ndim+1)
+    if(whiski_energy) then
+      if(whiski_eta>zero)then
+        tmp(ixO^S)=qdt*whiski_eta*sum(current(ixO^S,:)**2,dim=ndim+1)
       else
         tmp(ixO^S)=qdt*eta(ixO^S)*sum(current(ixO^S,:)**2,dim=ndim+1)
       end if
@@ -4012,13 +4012,13 @@ contains
         ! add eta*J**2 source term in the internal energy equation
         w(ixO^S,e_)=w(ixO^S,e_)+tmp(ixO^S)
       end if
-      if(uawsom_solve_eaux) then
+      if(whiski_solve_eaux) then
         ! add eta*J**2 source term in the internal energy equation
         w(ixO^S,eaux_)=w(ixO^S,eaux_)+tmp(ixO^S)
       end if
     end if
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_res2')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_res2')
   end subroutine add_source_res2
 
   !> Add Hyper-resistive source to w within ixO
@@ -4052,7 +4052,7 @@ contains
     ixA^L=ixO^L^LADD1;
     tmpvec(ixA^S,1:ndir)=zero
     call curlvector(tmpvec2,ixI^L,ixA^L,tmpvec,idirmin1,1,3)
-    ehyper(ixA^S,1:ndir) = - tmpvec(ixA^S,1:ndir)*uawsom_eta_hyper
+    ehyper(ixA^S,1:ndir) = - tmpvec(ixA^S,1:ndir)*whiski_eta_hyper
 
     ixA^L=ixO^L;
     tmpvec2(ixA^S,1:ndir)=zero
@@ -4075,14 +4075,14 @@ contains
       w(ixO^S,e_)=w(ixO^S,e_)+tmp(ixO^S)*qdt
     end if
 
-    if (fix_small_values)  call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_hyperres')
+    if (fix_small_values)  call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_hyperres')
 
   end subroutine add_source_hyperres
 
   subroutine add_source_glm(qdt,ixI^L,ixO^L,wCT,w,x)
     ! Add divB related sources to w within ixO
     ! corresponding to Dedner JCP 2002, 175, 645 _equation 24_
-    ! giving the EGLM-uawsom scheme or GLM-uawsom scheme
+    ! giving the EGLM-whiski scheme or GLM-whiski scheme
     use mod_global_parameters
     use mod_geometry
 
@@ -4095,19 +4095,19 @@ contains
 
 
     ! dPsi/dt =  - Ch^2/Cp^2 Psi
-    if (uawsom_glm_alpha < zero) then
-      w(ixO^S,psi_) = abs(uawsom_glm_alpha)*wCT(ixO^S,psi_)
+    if (whiski_glm_alpha < zero) then
+      w(ixO^S,psi_) = abs(whiski_glm_alpha)*wCT(ixO^S,psi_)
     else
       ! implicit update of Psi variable
       ! equation (27) in Mignone 2010 J. Com. Phys. 229, 2117
       if(slab_uniform) then
-        w(ixO^S,psi_) = dexp(-qdt*cmax_global*uawsom_glm_alpha/minval(dxlevel(:)))*w(ixO^S,psi_)
+        w(ixO^S,psi_) = dexp(-qdt*cmax_global*whiski_glm_alpha/minval(dxlevel(:)))*w(ixO^S,psi_)
       else
-        w(ixO^S,psi_) = dexp(-qdt*cmax_global*uawsom_glm_alpha/minval(block%ds(ixO^S,:),dim=ndim+1))*w(ixO^S,psi_)
+        w(ixO^S,psi_) = dexp(-qdt*cmax_global*whiski_glm_alpha/minval(block%ds(ixO^S,:),dim=ndim+1))*w(ixO^S,psi_)
       end if
     end if
 
-    if(uawsom_glm_extended) then
+    if(whiski_glm_extended) then
       ! gradient of Psi
       if(total_energy) then
         do idim=1,ndim
@@ -4123,15 +4123,15 @@ contains
       end if
 
       ! We calculate now div B
-      call get_divb(wCT,ixI^L,ixO^L,divb, uawsom_divb_4thorder)
+      call get_divb(wCT,ixI^L,ixO^L,divb, whiski_divb_4thorder)
 
       ! m = m - qdt b div b
       do idir=1,ndir
-        w(ixO^S,mom(idir))=w(ixO^S,mom(idir))-qdt*uawsom_mag_i_all(w,ixI^L,ixO^L,idir)*divb(ixO^S)
+        w(ixO^S,mom(idir))=w(ixO^S,mom(idir))-qdt*whiski_mag_i_all(w,ixI^L,ixO^L,idir)*divb(ixO^S)
       end do
     end if
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_glm')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_glm')
 
   end subroutine add_source_glm
 
@@ -4146,10 +4146,10 @@ contains
     integer                         :: idir
 
     ! We calculate now div B
-    call get_divb(wCT,ixI^L,ixO^L,divb, uawsom_divb_4thorder)
+    call get_divb(wCT,ixI^L,ixO^L,divb, whiski_divb_4thorder)
 
     ! calculate velocity
-    call uawsom_get_v(wCT,x,ixI^L,ixO^L,v)
+    call whiski_get_v(wCT,x,ixI^L,ixO^L,v)
 
     if (total_energy) then
       ! e = e - qdt (v . b) * div b
@@ -4164,10 +4164,10 @@ contains
 
     ! m = m - qdt b div b
     do idir=1,ndir
-      w(ixO^S,mom(idir))=w(ixO^S,mom(idir))-qdt*uawsom_mag_i_all(w,ixI^L,ixO^L,idir)*divb(ixO^S)
+      w(ixO^S,mom(idir))=w(ixO^S,mom(idir))-qdt*whiski_mag_i_all(w,ixI^L,ixO^L,idir)*divb(ixO^S)
     end do
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_powel')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_powel')
 
   end subroutine add_source_powel
 
@@ -4183,15 +4183,15 @@ contains
     integer                         :: idir
 
     ! We calculate now div B
-    call get_divb(wCT,ixI^L,ixO^L,divb, uawsom_divb_4thorder)
+    call get_divb(wCT,ixI^L,ixO^L,divb, whiski_divb_4thorder)
 
-    call uawsom_get_v(wCT,x,ixI^L,ixO^L,vel)
+    call whiski_get_v(wCT,x,ixI^L,ixO^L,vel)
     ! b = b - qdt v * div b
     do idir=1,ndir
       w(ixO^S,mag(idir))=w(ixO^S,mag(idir))-qdt*vel(ixO^S,idir)*divb(ixO^S)
     end do
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_janhunen')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_janhunen')
 
   end subroutine add_source_janhunen
 
@@ -4209,7 +4209,7 @@ contains
 
     ! Calculate div B
     ixp^L=ixO^L^LADD1;
-    call get_divb(wCT,ixI^L,ixp^L,divb, uawsom_divb_4thorder)
+    call get_divb(wCT,ixI^L,ixp^L,divb, whiski_divb_4thorder)
 
     ! for AMR stability, retreat one cell layer from the boarders of level jump
     {do i^DB=-1,1\}
@@ -4265,7 +4265,7 @@ contains
        end if
     end do
 
-    if (fix_small_values) call uawsom_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_linde')
+    if (fix_small_values) call whiski_handle_small_values(.false.,w,x,ixI^L,ixO^L,'add_source_linde')
 
   end subroutine add_source_linde
 
@@ -4313,7 +4313,7 @@ contains
     integer :: ixA^L,idims
 
     call get_divb(w,ixI^L,ixO^L,divb)
-    invB(ixO^S)=sqrt(uawsom_mag_en_all(w,ixI^L,ixO^L))
+    invB(ixO^S)=sqrt(whiski_mag_en_all(w,ixI^L,ixO^L))
     where(invB(ixO^S)/=0.d0)
       invB(ixO^S)=1.d0/invB(ixO^S)
     end where
@@ -4344,7 +4344,7 @@ contains
     integer, intent(out) :: idirmin
     integer :: idir, idirmin0
 
-    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for uawsom
+    ! For ndir=2 only 3rd component of J can exist, ndir=1 is impossible for whiski
     double precision :: current(ixI^S,7-2*ndir:3)
 
     idirmin0 = 7-2*ndir
@@ -4356,7 +4356,7 @@ contains
   end subroutine get_current
 
   !> If resistivity is not zero, check diffusion time limit for dt
-  subroutine uawsom_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x)
+  subroutine whiski_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x)
     use mod_global_parameters
     use mod_usr_methods
     use mod_radiative_cooling, only: cooling_get_dt
@@ -4377,9 +4377,9 @@ contains
     dtnew = bigdouble
 
     ^D&dxarr(^D)=dx^D;
-    if (uawsom_eta>zero)then
-       dtnew=dtdiffpar*minval(dxarr(1:ndim))**2/uawsom_eta
-    else if (uawsom_eta<zero)then
+    if (whiski_eta>zero)then
+       dtnew=dtdiffpar*minval(dxarr(1:ndim))**2/whiski_eta
+    else if (whiski_eta<zero)then
        call get_current(w,ixI^L,ixO^L,idirmin,current)
        call usr_special_resistivity(w,ixI^L,ixO^L,idirmin,x,current,eta)
        dtnew=bigdouble
@@ -4394,38 +4394,38 @@ contains
        end do
     end if
 
-    if(uawsom_eta_hyper>zero) then
+    if(whiski_eta_hyper>zero) then
       if(slab_uniform) then
-        dtnew=min(dtdiffpar*minval(dxarr(1:ndim))**4/uawsom_eta_hyper,dtnew)
+        dtnew=min(dtdiffpar*minval(dxarr(1:ndim))**4/whiski_eta_hyper,dtnew)
       else
-        dtnew=min(dtdiffpar*minval(block%ds(ixO^S,1:ndim))**4/uawsom_eta_hyper,dtnew)
+        dtnew=min(dtdiffpar*minval(block%ds(ixO^S,1:ndim))**4/whiski_eta_hyper,dtnew)
       end if
     end if
 
-    if(uawsom_radiative_cooling) then
+    if(whiski_radiative_cooling) then
       call cooling_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x,rc_fl)
     end if
 
-    if(uawsom_viscosity) then
+    if(whiski_viscosity) then
       call viscosity_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x)
     end if
 
-    if(uawsom_gravity) then
+    if(whiski_gravity) then
       call gravity_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x)
     end if
 
-    if(uawsom_ambipolar_exp) then
+    if(whiski_ambipolar_exp) then
       dtnew=min(dtdiffpar*get_ambipolar_dt(w,ixI^L,ixO^L,dx^D,x),dtnew)
     endif
 
-    if (uawsom_cak_force) then
+    if (whiski_cak_force) then
       call cak_get_dt(w,ixI^L,ixO^L,dtnew,dx^D,x)
     end if
 
-  end subroutine uawsom_get_dt
+  end subroutine whiski_get_dt
 
   ! Add geometrical source terms to w
-  subroutine uawsom_add_source_geom(qdt,ixI^L,ixO^L,wCT,w,x)
+  subroutine whiski_add_source_geom(qdt,ixI^L,ixO^L,wCT,w,x)
     use mod_global_parameters
     use mod_geometry
 
@@ -4448,9 +4448,9 @@ contains
     select case (coordinate)
     case (cylindrical)
       if (angmomfix) then
-        call mpistop("angmomfix not implemented yet in uawsom")
+        call mpistop("angmomfix not implemented yet in whiski")
       endif
-      call uawsom_get_p_total(wCT,x,ixI^L,ixO^L,tmp)
+      call whiski_get_p_total(wCT,x,ixI^L,ixO^L,tmp)
       if(phi_>0) then
         w(ixO^S,mr_)=w(ixO^S,mr_)+qdt*invr(ixO^S)*(tmp(ixO^S)-&
                   wCT(ixO^S,bphi_)**2+wCT(ixO^S,mphi_)**2*invrho(ixO^S))
@@ -4466,10 +4466,10 @@ contains
       else
         w(ixO^S,mr_)=w(ixO^S,mr_)+qdt*invr(ixO^S)*tmp(ixO^S)
       end if
-      if(uawsom_glm) w(ixO^S,br_)=w(ixO^S,br_)+qdt*wCT(ixO^S,psi_)*invr(ixO^S)
+      if(whiski_glm) w(ixO^S,br_)=w(ixO^S,br_)+qdt*wCT(ixO^S,psi_)*invr(ixO^S)
     case (spherical)
        h1x^L=ixO^L-kr(1,^D); {^NOONED h2x^L=ixO^L-kr(2,^D);}
-       call uawsom_get_p_total(wCT,x,ixI^L,ixO^L,tmp1)
+       call whiski_get_p_total(wCT,x,ixI^L,ixO^L,tmp1)
        ! m1
        tmp(ixO^S)=tmp1(ixO^S)*x(ixO^S,1) &
                   *(block%surfaceC(ixO^S,1)-block%surfaceC(h1x^S,1))/block%dvolume(ixO^S)
@@ -4478,7 +4478,7 @@ contains
        end do
        w(ixO^S,mom(1))=w(ixO^S,mom(1))+qdt*tmp(ixO^S)*invr(ixO^S)
        ! b1
-       if(uawsom_glm) then
+       if(whiski_glm) then
          w(ixO^S,mag(1))=w(ixO^S,mag(1))+qdt*invr(ixO^S)*2.0d0*wCT(ixO^S,psi_)
        end if
 
@@ -4499,7 +4499,7 @@ contains
        if(.not.stagger_grid) then
          tmp(ixO^S)=(wCT(ixO^S,mom(1))*wCT(ixO^S,mag(2)) &
               -wCT(ixO^S,mom(2))*wCT(ixO^S,mag(1)))*invrho(ixO^S)
-         if(uawsom_glm) then
+         if(whiski_glm) then
            tmp(ixO^S)=tmp(ixO^S) &
                 + dcos(x(ixO^S,2))/dsin(x(ixO^S,2))*wCT(ixO^S,psi_)
          end if
@@ -4517,7 +4517,7 @@ contains
                 *dcos(x(ixO^S,2))/dsin(x(ixO^S,2)) }
            w(ixO^S,mom(3))=w(ixO^S,mom(3))+qdt*tmp(ixO^S)*invr(ixO^S)
          else
-           call mpistop("angmomfix not implemented yet in uawsom")
+           call mpistop("angmomfix not implemented yet in whiski")
          end if
          ! b3
          if(.not.stagger_grid) then
@@ -4530,10 +4530,10 @@ contains
          end if
        end if
     end select
-  end subroutine uawsom_add_source_geom
+  end subroutine whiski_add_source_geom
 
   ! Add geometrical source terms to w
-  subroutine uawsom_add_source_geom_split(qdt,ixI^L,ixO^L,wCT,w,x)
+  subroutine whiski_add_source_geom_split(qdt,ixI^L,ixO^L,wCT,w,x)
     use mod_global_parameters
     use mod_geometry
 
@@ -4560,9 +4560,9 @@ contains
     select case (coordinate)
     case (cylindrical)
       if (angmomfix) then
-        call mpistop("angmomfix not implemented yet in uawsom")
+        call mpistop("angmomfix not implemented yet in whiski")
       endif
-      call uawsom_get_p_total(wCT,x,ixI^L,ixO^L,tmp)
+      call whiski_get_p_total(wCT,x,ixI^L,ixO^L,tmp)
       if(phi_>0) then
         w(ixO^S,mr_)=w(ixO^S,mr_)+qdt*invr(ixO^S)*(tmp(ixO^S)-&
                   wCT(ixO^S,bphi_)**2+wCT(ixO^S,mphi_)**2*invrho(ixO^S))
@@ -4578,10 +4578,10 @@ contains
       else
         w(ixO^S,mr_)=w(ixO^S,mr_)+qdt*invr(ixO^S)*tmp(ixO^S)
       end if
-      if(uawsom_glm) w(ixO^S,br_)=w(ixO^S,br_)+qdt*wCT(ixO^S,psi_)*invr(ixO^S)
+      if(whiski_glm) w(ixO^S,br_)=w(ixO^S,br_)+qdt*wCT(ixO^S,psi_)*invr(ixO^S)
     case (spherical)
        h1x^L=ixO^L-kr(1,^D); {^NOONED h2x^L=ixO^L-kr(2,^D);}
-       call uawsom_get_p_total(wCT,x,ixI^L,ixO^L,tmp1)
+       call whiski_get_p_total(wCT,x,ixI^L,ixO^L,tmp1)
        tmp(ixO^S)=tmp1(ixO^S)
        if(B0field) then
          tmp2(ixO^S)=sum(block%B0(ixO^S,:,0)*wCT(ixO^S,mag(:)),dim=ndim+1)
@@ -4598,7 +4598,7 @@ contains
        end if
        w(ixO^S,mom(1))=w(ixO^S,mom(1))+qdt*tmp(ixO^S)*invr(ixO^S)
        ! b1
-       if(uawsom_glm) then
+       if(whiski_glm) then
          w(ixO^S,mag(1))=w(ixO^S,mag(1))+qdt*invr(ixO^S)*2.0d0*wCT(ixO^S,psi_)
        end if
 
@@ -4635,7 +4635,7 @@ contains
            tmp(ixO^S)=tmp(ixO^S)+(wCT(ixO^S,mom(1))*block%B0(ixO^S,2,0) &
                 -wCT(ixO^S,mom(2))*block%B0(ixO^S,1,0))*invrho(ixO^S)
          end if
-         if(uawsom_glm) then
+         if(whiski_glm) then
            tmp(ixO^S)=tmp(ixO^S) &
                 + dcos(x(ixO^S,2))/dsin(x(ixO^S,2))*wCT(ixO^S,psi_)
          end if
@@ -4660,7 +4660,7 @@ contains
            end if
            w(ixO^S,mom(3))=w(ixO^S,mom(3))+qdt*tmp(ixO^S)*invr(ixO^S)
          else
-           call mpistop("angmomfix not implemented yet in uawsom")
+           call mpistop("angmomfix not implemented yet in whiski")
          end if
          ! b3
          if(.not.stagger_grid) then
@@ -4680,10 +4680,10 @@ contains
          end if
        end if
     end select
-  end subroutine uawsom_add_source_geom_split
+  end subroutine whiski_add_source_geom_split
 
   !> Compute 2 times total magnetic energy
-  function uawsom_mag_en_all(w, ixI^L, ixO^L) result(mge)
+  function whiski_mag_en_all(w, ixI^L, ixO^L) result(mge)
     use mod_global_parameters
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4694,10 +4694,10 @@ contains
     else
       mge = sum(w(ixO^S, mag(:))**2, dim=ndim+1)
     end if
-  end function uawsom_mag_en_all
+  end function whiski_mag_en_all
 
   !> Compute full magnetic field by direction
-  function uawsom_mag_i_all(w, ixI^L, ixO^L,idir) result(mgf)
+  function whiski_mag_i_all(w, ixI^L, ixO^L,idir) result(mgf)
     use mod_global_parameters
     integer, intent(in)           :: ixI^L, ixO^L, idir
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4708,20 +4708,20 @@ contains
     else
       mgf = w(ixO^S, mag(idir))
     end if
-  end function uawsom_mag_i_all
+  end function whiski_mag_i_all
 
   !> Compute evolving magnetic energy
-  function uawsom_mag_en(w, ixI^L, ixO^L) result(mge)
+  function whiski_mag_en(w, ixI^L, ixO^L) result(mge)
     use mod_global_parameters, only: nw, ndim
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
     double precision              :: mge(ixO^S)
 
     mge = 0.5d0 * sum(w(ixO^S, mag(:))**2, dim=ndim+1)
-  end function uawsom_mag_en
+  end function whiski_mag_en
 
   !> Compute wkminus and wkplus energy
-  function uawsom_wk_en(w, ixI^L, ixO^L) result(we)
+  function whiski_wk_en(w, ixI^L, ixO^L) result(we)
     use mod_global_parameters, only: nw, ndim
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4729,10 +4729,10 @@ contains
 
     we = w(ixO^S,wkminus_) + w(ixO^S,wkplus_)
 
-  end function uawsom_wk_en
+  end function whiski_wk_en
 
   !> Compute wAminus and wAplus energy
-  function uawsom_wA_en(w, ixI^L, ixO^L) result(we)
+  function whiski_wA_en(w, ixI^L, ixO^L) result(we)
     use mod_global_parameters, only: nw, ndim
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4740,10 +4740,10 @@ contains
 
     we = w(ixO^S,wAminus_) + w(ixO^S,wAplus_)
 
-  end function uawsom_wA_en
+  end function whiski_wA_en
 
   !> compute kinetic energy
-  function uawsom_kin_en_origin(w, ixI^L, ixO^L, inv_rho) result(ke)
+  function whiski_kin_en_origin(w, ixI^L, ixO^L, inv_rho) result(ke)
     use mod_global_parameters, only: nw, ndim,block
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4759,10 +4759,10 @@ contains
         ke(ixO^S) = 0.5d0 * sum(w(ixO^S, mom(:))**2, dim=ndim+1) / w(ixO^S, rho_)
       endif
     end if
-  end function uawsom_kin_en_origin
+  end function whiski_kin_en_origin
 
   !> compute kinetic energy
-  function uawsom_kin_en_boris(w, ixI^L, ixO^L, inv_rho) result(ke)
+  function whiski_kin_en_boris(w, ixI^L, ixO^L, inv_rho) result(ke)
     use mod_global_parameters
     integer, intent(in)           :: ixI^L, ixO^L
     double precision, intent(in)  :: w(ixI^S, nw)
@@ -4776,9 +4776,9 @@ contains
       ke=1.d0/(1.d0+sum(w(ixO^S,mag(:))**2,dim=ndim+1)/w(ixO^S,rho_)*inv_squared_c)
       ke=0.5d0*sum(w(ixO^S, mom(:))**2,dim=ndim+1)*ke**2/w(ixO^S, rho_)
     end if
-  end function uawsom_kin_en_boris
+  end function whiski_kin_en_boris
 
-  subroutine uawsom_getv_Hall(w,x,ixI^L,ixO^L,vHall)
+  subroutine whiski_getv_Hall(w,x,ixI^L,ixO^L,vHall)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L
@@ -4790,18 +4790,18 @@ contains
     double precision :: current(ixI^S,7-2*ndir:3)
     double precision :: rho(ixI^S)
 
-    call uawsom_get_rho(w,x,ixI^L,ixO^L,rho)
+    call whiski_get_rho(w,x,ixI^L,ixO^L,rho)
     ! Calculate current density and idirmin
     call get_current(w,ixI^L,ixO^L,idirmin,current)
     vHall(ixO^S,1:3) = zero
-    vHall(ixO^S,idirmin:3) = - uawsom_etah*current(ixO^S,idirmin:3)
+    vHall(ixO^S,idirmin:3) = - whiski_etah*current(ixO^S,idirmin:3)
     do idir = idirmin, 3
        vHall(ixO^S,idir) = vHall(ixO^S,idir)/rho(ixO^S)
     end do
 
-  end subroutine uawsom_getv_Hall
+  end subroutine whiski_getv_Hall
 
-  subroutine uawsom_get_Jambi(w,x,ixI^L,ixO^L,res)
+  subroutine whiski_get_Jambi(w,x,ixI^L,ixO^L,res)
     use mod_global_parameters
 
     integer, intent(in)             :: ixI^L, ixO^L
@@ -4823,10 +4823,10 @@ contains
       call multiplyAmbiCoef(ixI^L,ixO^L,res(ixI^S,idir),w,x)
     enddo
 
-  end subroutine uawsom_get_Jambi
+  end subroutine whiski_get_Jambi
 
     ! COMMENTED  because we have that in cmax now:
-!  subroutine uawsom_getdt_Hall(w,x,ixI^L,ixO^L,dx^D,dthall)
+!  subroutine whiski_getdt_Hall(w,x,ixI^L,ixO^L,dx^D,dthall)
 !    use mod_global_parameters
 !
 !    integer, intent(in) :: ixI^L, ixO^L
@@ -4850,14 +4850,14 @@ contains
 !    end if
 !
 !    if(slab_uniform) then
-!      dthall=dtdiffpar*minval(dxarr(1:ndim))**2.0d0/(uawsom_etah*maxval(bmag(ixO^S)/w(ixO^S,rho_)))
+!      dthall=dtdiffpar*minval(dxarr(1:ndim))**2.0d0/(whiski_etah*maxval(bmag(ixO^S)/w(ixO^S,rho_)))
 !    else
-!      dthall=dtdiffpar*minval(block%ds(ixO^S,1:ndim))**2.0d0/(uawsom_etah*maxval(bmag(ixO^S)/w(ixO^S,rho_)))
+!      dthall=dtdiffpar*minval(block%ds(ixO^S,1:ndim))**2.0d0/(whiski_etah*maxval(bmag(ixO^S)/w(ixO^S,rho_)))
 !    end if
 !
-!  end subroutine uawsom_getdt_Hall
+!  end subroutine whiski_getdt_Hall
 
-  subroutine uawsom_modify_wLR(ixI^L,ixO^L,qt,wLC,wRC,wLp,wRp,s,idir)
+  subroutine whiski_modify_wLR(ixI^L,ixO^L,qt,wLC,wRC,wLp,wRp,s,idir)
     use mod_global_parameters
     use mod_usr_methods
     integer, intent(in)             :: ixI^L, ixO^L, idir
@@ -4877,7 +4877,7 @@ contains
       ! B-field and GLM_Psi according to Dedner 2002:
       ! This implements eq. (42) in Dedner et al. 2002 JcP 175
       ! Gives the Riemann solution on the interface
-      ! for the normal B component and Psi in the GLM-uawsom system.
+      ! for the normal B component and Psi in the GLM-whiski system.
       ! 23/04/2013 Oliver Porth
       dB(ixO^S)   = wRp(ixO^S,mag(idir)) - wLp(ixO^S,mag(idir))
       dPsi(ixO^S) = wRp(ixO^S,psi_) - wLp(ixO^S,psi_)
@@ -4907,9 +4907,9 @@ contains
 
     if(associated(usr_set_wLR)) call usr_set_wLR(ixI^L,ixO^L,qt,wLC,wRC,wLp,wRp,s,idir)
 
-  end subroutine uawsom_modify_wLR
+  end subroutine whiski_modify_wLR
 
-  subroutine uawsom_boundary_adjust(igrid,psb)
+  subroutine whiski_boundary_adjust(igrid,psb)
     use mod_global_parameters
     integer, intent(in) :: igrid
     type(state), target :: psb(max_blocks)
@@ -4948,7 +4948,7 @@ contains
        end do
     end do
 
-  end subroutine uawsom_boundary_adjust
+  end subroutine whiski_boundary_adjust
 
   subroutine fixdivB_boundary(ixG^L,ixO^L,w,x,iB)
     use mod_global_parameters
@@ -4963,7 +4963,7 @@ contains
     select case(iB)
      case(1)
        ! 2nd order CD for divB=0 to set normal B component better
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        {^IFTWOD
        ixFmin1=ixOmin1+1
        ixFmax1=ixOmax1+1
@@ -5029,9 +5029,9 @@ contains
          end do
        end if
        }
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      case(2)
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        {^IFTWOD
        ixFmin1=ixOmin1-1
        ixFmax1=ixOmax1-1
@@ -5097,9 +5097,9 @@ contains
          end do
        end if
        }
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      case(3)
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        {^IFTWOD
        ixFmin1=ixOmin1+1
        ixFmax1=ixOmax1-1
@@ -5165,9 +5165,9 @@ contains
          end do
        end if
        }
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      case(4)
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        {^IFTWOD
        ixFmin1=ixOmin1+1
        ixFmax1=ixOmax1-1
@@ -5233,10 +5233,10 @@ contains
          end do
        end if
        }
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      {^IFTHREED
      case(5)
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        ixFmin1=ixOmin1+1
        ixFmax1=ixOmax1-1
        ixFmin2=ixOmin2+1
@@ -5276,9 +5276,9 @@ contains
              w(ixFmin1:ixFmax1,ixFmin2:ixFmax2,ix3,mag(3))
          end do
        end if
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      case(6)
-       if(total_energy) call uawsom_to_primitive(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_primitive(ixG^L,ixO^L,w,x)
        ixFmin1=ixOmin1+1
        ixFmax1=ixOmax1-1
        ixFmin2=ixOmin2+1
@@ -5318,7 +5318,7 @@ contains
              w(ixFmin1:ixFmax1,ixFmin2:ixFmax2,ix3,mag(3))
          end do
        end if
-       if(total_energy) call uawsom_to_conserved(ixG^L,ixO^L,w,x)
+       if(total_energy) call whiski_to_conserved(ixG^L,ixO^L,w,x)
      }
      case default
        call mpistop("Special boundary is not defined for this region")
@@ -5327,7 +5327,7 @@ contains
   end subroutine fixdivB_boundary
 
   {^NOONED
-  subroutine uawsom_clean_divb_multigrid(qdt, qt, active)
+  subroutine whiski_clean_divb_multigrid(qdt, qt, active)
     use mod_forest
     use mod_global_parameters
     use mod_multigrid_coupling
@@ -5370,7 +5370,7 @@ contains
        case (bc_periodic)
           ! Nothing to do here
        case default
-          write(*,*) "uawsom_clean_divb_multigrid warning: unknown boundary type"
+          write(*,*) "whiski_clean_divb_multigrid warning: unknown boundary type"
           mg%bc(n, mg_iphi)%bc_type = mg_bc_dirichlet
           mg%bc(n, mg_iphi)%bc_value = 0.0_dp
        end select
@@ -5392,7 +5392,7 @@ contains
        ^D&dxlevel(^D)=rnode(rpdx^D_,igrid);
 
        call get_divb(ps(igrid)%w(ixG^T, 1:nw), ixG^LL, ixM^LL, tmp, &
-            uawsom_divb_4thorder)
+            whiski_divb_4thorder)
        mg%boxes(id)%cc({1:nc}, mg_irhs) = tmp(ixM^T)
        max_divb = max(max_divb, maxval(abs(tmp(ixM^T))))
     end do
@@ -5452,7 +5452,7 @@ contains
          ! store cell-center magnetic energy
          tmp(ixM^T) = sum(ps(igrid)%w(ixM^T, mag(1:ndim))**2, dim=ndim+1)
          ! change cell-center magnetic field
-         call uawsom_face_to_center(ixM^LL,ps(igrid))
+         call whiski_face_to_center(ixM^LL,ps(igrid))
        else
          do idim = 1, ndim
             call gradient(tmp,ixG^LL,ixM^LL,idim,grad(ixG^T, idim))
@@ -5475,10 +5475,10 @@ contains
 
     active = .true.
 
-  end subroutine uawsom_clean_divb_multigrid
+  end subroutine whiski_clean_divb_multigrid
   }
 
-  subroutine uawsom_update_faces(ixI^L,ixO^L,qt,qdt,wprim,fC,fE,sCT,s,vcts)
+  subroutine whiski_update_faces(ixI^L,ixO^L,qt,qdt,wprim,fC,fE,sCT,s,vcts)
     use mod_global_parameters
 
     integer, intent(in)                :: ixI^L, ixO^L
@@ -5501,7 +5501,7 @@ contains
       call mpistop('choose average, uct_contact,or uct_hll for type_ct!')
     end select
 
-  end subroutine uawsom_update_faces
+  end subroutine whiski_update_faces
 
   !> get electric field though averaging neighors to update faces in CT
   subroutine update_faces_average(ixI^L,ixO^L,qt,qdt,fC,fE,sCT,s)
@@ -5527,10 +5527,10 @@ contains
     ! electric field in the positive idir direction.
 
     ! if there is resistivity, get eta J
-    if(uawsom_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
+    if(whiski_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
 
     ! if there is ambipolar diffusion, get E_ambi
-    if(uawsom_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
+    if(whiski_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
 
     do idim1=1,ndim
       iwdim1 = mag(idim1)
@@ -5549,9 +5549,9 @@ contains
                                    -fC(ixC^S,iwdim2,idim1)-fC(hxC^S,iwdim2,idim1))
 
             ! add resistive electric field at cell edges E=-vxB+eta J
-            if(uawsom_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
+            if(whiski_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
             ! add ambipolar electric field
-            if(uawsom_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
+            if(whiski_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
 
             fE(ixC^S,idir)=qdt*s%dsC(ixC^S,idir)*fE(ixC^S,idir)
 
@@ -5648,10 +5648,10 @@ contains
     enddo; enddo; enddo
 
     ! if there is resistivity, get eta J
-    if(uawsom_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
+    if(whiski_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
 
     ! if there is ambipolar diffusion, get E_ambi
-    if(uawsom_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
+    if(whiski_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
 
     ! Calculate contribution to FEM of each edge,
     ! that is, estimate value of line integral of
@@ -5722,9 +5722,9 @@ contains
             fE(ixC^S,idir)=fE(ixC^S,idir)+0.25d0*(ELC(ixC^S)+ERC(ixC^S))
 
             ! add resistive electric field at cell edges E=-vxB+eta J
-            if(uawsom_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
+            if(whiski_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
             ! add ambipolar electric field
-            if(uawsom_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
+            if(whiski_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
 
             ! times time step and edge length
             fE(ixC^S,idir)=fE(ixC^S,idir)*qdt*s%dsC(ixC^S,idir)
@@ -5814,10 +5814,10 @@ contains
     ! idim2: directions in which we perform the reconstruction
 
     ! if there is resistivity, get eta J
-    if(uawsom_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
+    if(whiski_eta/=zero) call get_resistive_electric_field(ixI^L,ixO^L,sCT,s,E_resi)
 
     ! if there is ambipolar diffusion, get E_ambi
-    if(uawsom_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
+    if(whiski_ambipolar_exp) call get_ambipolar_electric_field(ixI^L,ixO^L,sCT%w,x,E_ambi)
 
     do idir=7-2*ndim,3
       ! Indices
@@ -5882,9 +5882,9 @@ contains
                      /(cp(ixC^S,2)+cm(ixC^S,2))
 
       ! add resistive electric field at cell edges E=-vxB+eta J
-      if(uawsom_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
+      if(whiski_eta/=zero) fE(ixC^S,idir)=fE(ixC^S,idir)+E_resi(ixC^S,idir)
       ! add ambipolar electric field
-      if(uawsom_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
+      if(whiski_ambipolar_exp) fE(ixC^S,idir)=fE(ixC^S,idir)+E_ambi(ixC^S,idir)
 
       fE(ixC^S,idir)=qdt*s%dsC(ixC^S,idir)*fE(ixC^S,idir)
 
@@ -5976,8 +5976,8 @@ contains
       end do
     end do
     ! get resistivity
-    if(uawsom_eta>zero)then
-      jce(ixI^S,:)=jce(ixI^S,:)*uawsom_eta
+    if(whiski_eta>zero)then
+      jce(ixI^S,:)=jce(ixI^S,:)*whiski_eta
     else
       ixA^L=ixO^L^LADD1;
       call get_current(wCT,ixI^L,ixA^L,idirmin,jcc)
@@ -6014,11 +6014,11 @@ contains
     integer :: idir,ixA^L,ixC^L,ix^D
 
     ixA^L=ixO^L^LADD1;
-    call uawsom_get_jxbxb(w,x,ixI^L,ixA^L,jxbxb)
+    call whiski_get_jxbxb(w,x,ixI^L,ixA^L,jxbxb)
     ! calcuate electric field on cell edges from cell centers
     do idir=7-2*ndim,3
       !set electric field in jxbxb: E=nuA * jxbxb, where nuA=-etaA/rho^2
-      !jxbxb(ixA^S,i) = -(uawsom_eta_ambi/w(ixA^S, rho_)**2) * jxbxb(ixA^S,i)
+      !jxbxb(ixA^S,i) = -(whiski_eta_ambi/w(ixA^S, rho_)**2) * jxbxb(ixA^S,i)
       call multiplyAmbiCoef(ixI^L,ixA^L,jxbxb(ixI^S,idir),w,x)
       ixCmax^D=ixOmax^D;
       ixCmin^D=ixOmin^D+kr(idir,^D)-1;
@@ -6035,7 +6035,7 @@ contains
   end subroutine get_ambipolar_electric_field
 
   !> calculate cell-center values from face-center values
-  subroutine uawsom_face_to_center(ixO^L,s)
+  subroutine whiski_face_to_center(ixO^L,s)
     use mod_global_parameters
     ! Non-staggered interpolation range
     integer, intent(in)                :: ixO^L
@@ -6092,7 +6092,7 @@ contains
 
     end associate
 
-  end subroutine uawsom_face_to_center
+  end subroutine whiski_face_to_center
 
   !> calculate magnetic field from vector potential
   subroutine b_from_vector_potential(ixIs^L, ixI^L, ixO^L, ws, x)
@@ -6109,4 +6109,4 @@ contains
 
   end subroutine b_from_vector_potential
 
-end module mod_uawsom_phys
+end module mod_whiski_phys
