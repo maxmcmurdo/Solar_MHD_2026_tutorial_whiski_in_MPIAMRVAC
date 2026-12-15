@@ -24,7 +24,7 @@ units = dict(length_unit=(1e9, 'cm'),
              numberdensity_unit=(1e9, 'cm**-3'))
 
 #path1 = '/path_to_your_data/'
-path1 = '/Users/your_name/codes/Solar_MHD_2026_tutorial_UAWSoM_in_MPIAMRVAC/tests/uawsom/local_solar_atmosphere_2D/data_test/'
+path1 = '/Users/your_name/codes/Solar_MHD_2026_tutorial_whiski_in_MPIAMRVAC/tests/whiski/local_solar_atmosphere_2D/data_test/'
 
 dataset = [
     yt.load(path1 + f'2_5Dprominence_{str(n).zfill(4)}.dat',
